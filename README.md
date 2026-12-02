@@ -1,5 +1,9 @@
 # Battery Thermal Observability Auditor
 
+
+
+> **Live Interactive Web Tool (No Install Required):** [Launch Battery Thermal Observability Auditor](https://zhouyufzu.github.io/battery-thermal-observability/)
+
 Companion open-source web app and 1-second CLI audit tool for:
 > **Physical limits of thermal sensing in large-format batteries**
 
