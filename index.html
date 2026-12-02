@@ -6,21 +6,21 @@
 <title>Battery Thermal Observability Auditor — 1-Second (Bi, Fo, Π) Pack Screen</title>
 <style>
   :root {
-    --bg: #f8fafc;
+    --bg: #f5f7fb;
     --card: #ffffff;
-    --border: #e2e8f0;
+    --border: #e5e9f0;
     --ink: #0f172a;
     --muted: #475569;
     --subtle: #64748b;
-    --p1: #009e73;
+    --p1: #059669;
     --p1-bg: #ecfdf5;
     --p2: #d97706;
     --p2-bg: #fffbeb;
-    --p3: #d55e00;
+    --p3: #dc2626;
     --p3-bg: #fef2f2;
-    --blue: #0072b2;
-    --radius: 12px;
-    --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 4px 14px rgba(15,23,42,0.04);
+    --blue: #2563eb;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 6px 18px rgba(15,23,42,0.035);
   }
   * { box-sizing: border-box; }
   body {
@@ -29,15 +29,17 @@
     background: var(--bg);
     color: var(--ink);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
   .topbar {
-    background: #0f172a;
-    color: #f8fafc;
-    padding: 16px 24px;
-    border-bottom: 1px solid #1e293b;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
   }
   .topbar-inner {
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -47,38 +49,39 @@
   }
   .brand h1 {
     margin: 0;
-    font-size: 1.18rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 1.16rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
   }
   .brand p {
-    margin: 3px 0 0;
-    font-size: 0.83rem;
-    color: #94a3b8;
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--subtle);
   }
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .btn-pill {
-    border: 1px solid #334155;
-    background: #1e293b;
-    color: #e2e8f0;
-    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 5px 11px;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     transition: all 0.15s;
   }
-  .btn-pill:hover { background: #334155; color: #fff; }
-  .btn-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-pill:hover { border-color: #cbd5e1; color: var(--ink); background: #f8fafc; }
+  .btn-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
   .container {
-    max-width: 1320px;
-    margin: 18px auto 36px;
+    max-width: 1340px;
+    margin: 16px auto 40px;
     padding: 0 20px;
   }
 
@@ -87,40 +90,40 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 12px 16px;
+    padding: 11px 16px;
     margin-bottom: 16px;
     box-shadow: var(--shadow);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
   .presets-label {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--subtle);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     margin-right: 4px;
   }
   .preset-btn {
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--border);
     background: #f8fafc;
-    color: var(--ink);
+    color: var(--muted);
     padding: 5px 11px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.14s;
   }
   .preset-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
-  .preset-btn.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .preset-btn.selected { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 2px 6px rgba(37,99,235,0.25); }
 
   /* Main 2-column grid */
   .main-grid {
     display: grid;
-    grid-template-columns: 350px minmax(0, 1fr);
+    grid-template-columns: 356px minmax(0, 1fr);
     gap: 18px;
     align-items: start;
   }
@@ -146,14 +149,17 @@
     color: var(--ink);
   }
   .section-sep {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--subtle);
-    margin: 14px 0 8px;
-    padding-top: 10px;
+    margin: 15px 0 9px;
+    padding-top: 12px;
     border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .section-sep:first-of-type { margin-top: 4px; padding-top: 0; border-top: none; }
 
@@ -162,42 +168,46 @@
     grid-template-columns: 1fr 1fr;
     background: #f1f5f9;
     padding: 3px;
-    border-radius: 8px;
+    border-radius: 9px;
     margin-bottom: 10px;
   }
   .seg-btn {
     border: none;
     background: transparent;
     padding: 6px 8px;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    border-radius: 7px;
+    font-size: 0.79rem;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
+    transition: all 0.14s;
   }
-  .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
 
   .ctrl {
-    margin-bottom: 9px;
+    margin-bottom: 10px;
   }
   .ctrl-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 0.81rem;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
   .ctrl-head label { color: var(--muted); font-weight: 500; }
   .ctrl-num {
-    width: 78px;
-    padding: 2px 6px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
+    width: 76px;
+    padding: 3px 7px;
+    border: 1px solid #dbe2ec;
+    border-radius: 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.79rem;
     text-align: right;
     color: var(--ink);
+    background: #fcfdff;
   }
+  .ctrl-num:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
   input[type="range"] {
     width: 100%;
     accent-color: var(--blue);
@@ -208,31 +218,42 @@
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .chem-chip {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.74rem;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 0.73rem;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
+    transition: all 0.12s;
   }
-  .chem-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .chem-chip:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
 
-  /* Right dashboard */
+  /* Sticky Live HUD on right dashboard */
+  .sticky-hud {
+    position: sticky;
+    top: 10px;
+    z-index: 15;
+    background: rgba(245, 247, 251, 0.92);
+    backdrop-filter: blur(10px);
+    padding: 2px 0 12px;
+    margin-bottom: 4px;
+  }
   .verdict-banner {
     border-radius: var(--radius);
-    padding: 16px 20px;
-    margin-bottom: 16px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     border: 1.5px solid transparent;
+    box-shadow: var(--shadow);
   }
   .verdict-p1 { background: var(--p1-bg); border-color: #a7f3d0; }
   .verdict-p2 { background: var(--p2-bg); border-color: #fde68a; }
@@ -242,27 +263,54 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 800;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  .verdict-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .verdict-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
   .runtime-tag {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.74rem;
     color: var(--subtle);
-    background: rgba(255,255,255,0.75);
+    background: rgba(255,255,255,0.85);
     padding: 4px 9px;
-    border-radius: 6px;
+    border-radius: 7px;
     border: 1px solid rgba(15,23,42,0.08);
+  }
+  .margin-wrap {
+    width: 100%;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(15,23,42,0.06);
+  }
+  .margin-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .margin-track {
+    height: 7px;
+    background: rgba(15,23,42,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .margin-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.18s ease, background 0.18s ease;
   }
 
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 10px;
   }
   @media (max-width: 720px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -270,19 +318,20 @@
   .kpi {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 11px 13px;
     box-shadow: var(--shadow);
   }
-  .kpi-lbl { font-size: 0.74rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.03em; }
   .kpi-val {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 1.32rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.24rem;
     font-weight: 800;
-    margin: 4px 0 2px;
+    margin: 3px 0 1px;
     color: var(--ink);
   }
-  .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+  .kpi-sub { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   /* Interactive SVG phase map */
   .map-wrap { position: relative; width: 100%; }
@@ -517,34 +566,43 @@
 
     <!-- RIGHT: Dashboard -->
     <main>
-      <div id="verdictBanner" class="verdict-banner verdict-p3">
-        <div>
-          <div class="verdict-badge" id="verdictBadge"><span class="dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</div>
-          <div class="verdict-sub" id="verdictMech">Dual-locked (high Bi_perp AND low Fo_tau)</div>
+      <div class="sticky-hud">
+        <div id="verdictBanner" class="verdict-banner verdict-p3">
+          <div>
+            <div class="verdict-badge" id="verdictBadge"><span class="dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</div>
+            <div class="verdict-sub" id="verdictMech">Dual-locked (high Bi_perp AND low Fo_tau)</div>
+          </div>
+          <div class="runtime-tag" id="runtimeTag">Exact 64&sup3; FVM: 6 ms</div>
+          <div class="margin-wrap">
+            <div class="margin-head">
+              <span id="marginLeft">Detection ceiling P_min vs Runaway threshold P_crit</span>
+              <span id="marginRight">&Pi;_fault = 9.37 (&ge; 1 = Blind)</span>
+            </div>
+            <div class="margin-track"><div class="margin-fill" id="marginFill" style="width:90%;background:var(--p3);"></div></div>
+          </div>
         </div>
-        <div class="runtime-tag" id="runtimeTag">Exact 64&sup3; FVM: 6 ms</div>
-      </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-lbl" data-i18n="kpiBi">Lock 1: Biot Bi&perp;</div>
-          <div class="kpi-val" id="valBi">17.75</div>
-          <div class="kpi-sub" id="subBi">Surf/Core: 10.1%</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl" data-i18n="kpiFo">Lock 2: Fourier Fo_&tau;</div>
-          <div class="kpi-val" id="valFo">0.0866</div>
-          <div class="kpi-sub" id="subFo">&tau;_D = 57.8 min</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl" data-i18n="kpiP">P_min / P_crit (W)</div>
-          <div class="kpi-val" id="valP">574 / 61</div>
-          <div class="kpi-sub" id="subP">With drift: 815 W</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl" data-i18n="kpiPi">Safety Ratio &Pi;_fault</div>
-          <div class="kpi-val" id="valPi">9.37</div>
-          <div class="kpi-sub" id="subPi">Drift-aware: 13.30</div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiBi">Lock 1: Biot Bi&perp;</div>
+            <div class="kpi-val" id="valBi">17.75</div>
+            <div class="kpi-sub" id="subBi">Surf/Core: 10.1%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiFo">Lock 2: Fourier Fo_&tau;</div>
+            <div class="kpi-val" id="valFo">0.0866</div>
+            <div class="kpi-sub" id="subFo">&tau;_D = 57.8 min</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiP">P_min / P_crit (W)</div>
+            <div class="kpi-val" id="valP">574 / 61</div>
+            <div class="kpi-sub" id="subP">With drift: 815 W</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" data-i18n="kpiPi">Safety Ratio &Pi;_fault</div>
+            <div class="kpi-val" id="valPi">9.37</div>
+            <div class="kpi-sub" id="subPi">Drift-aware: 13.30</div>
+          </div>
         </div>
       </div>
 
@@ -1184,11 +1242,11 @@ function drawPhaseMap(res) {
   // Axes frame & titles
   out += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#94a3b8" stroke-width="1.1"/>`;
   out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi⊥" : "Cooling intensity: Biot number Bi⊥"}</text>`;
-  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${LANG === "zh" ? "热扩散速度 Fo (300 s)" : "Diffusion speed Fo (300 s)"}</text>`;
+  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${LANG === "zh" ? `热扩散速度 Fo (τ = ${LAST_PARAMS.tau_s} s)` : `Diffusion speed Fo (τ = ${LAST_PARAMS.tau_s} s)`}</text>`;
   out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">${LANG === "zh" ? "热量穿壳时间 τ_D" : "Heat crossing time τ_D"}</text>`;
 
   // 22 reference cells
-  const phCol = { "Phase I": "#009e73", "Phase II": "#e69f00", "Phase III": "#d55e00" };
+  const phCol = { "Phase I": "#059669", "Phase II": "#d97706", "Phase III": "#dc2626" };
   REF_22.forEach((c, idx) => {
     const cx = sx(c.Bi), cy = sy(c.Fo), col = phCol[c.ph];
     if (c.ph === "Phase I") {
@@ -1203,17 +1261,27 @@ function drawPhaseMap(res) {
     }
   });
 
-  // Live user pack STAR (at 300s-normalized Fo so comparable on map!)
-  const foMap = res.FoTau * (300.0 / LAST_PARAMS.tau_s);
-  const ux = sx(res.Bi_perp), uy = sy(foMap);
+  // Live user pack STAR (moves vertically with user warning horizon tau!)
+  const ux = sx(res.Bi_perp), uy = sy(res.FoTau);
+  const starCol = phCol[res.phaseNuis] || "#2563eb";
   const starPts = [];
   for (let i = 0; i < 10; i++) {
     const ang = -Math.PI / 2 + i * Math.PI / 5;
     const rad = i % 2 === 0 ? 12 : 5.2;
     starPts.push(`${(ux + rad * Math.cos(ang)).toFixed(1)},${(uy + rad * Math.sin(ang)).toFixed(1)}`);
   }
-  out += `<circle cx="${ux}" cy="${uy}" r="16" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb" stroke-width="1.2"/>`;
+  out += `<circle cx="${ux}" cy="${uy}" r="17" fill="${starCol}" fill-opacity="0.16" stroke="${starCol}" stroke-width="1.4"/>`;
   out += `<polygon points="${starPts.join(" ")}" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/>`;
+
+  // Floating live callout pill next to the star so EVERY parameter change is visibly reflected
+  const piBadge = res.PiNuis >= 10 ? res.PiNuis.toFixed(1) : res.PiNuis.toFixed(2);
+  const pmBadge = res.PminNuis >= 100 ? Math.round(res.PminNuis) : res.PminNuis.toFixed(1);
+  const pillTxt = `Π=${piBadge} · P_min=${pmBadge}W`;
+  const pillW = 132, pillH = 22;
+  const px = ux + 18 + pillW > ml + pw ? ux - 18 - pillW : ux + 18;
+  const py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
+  out += `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="6" fill="#0f172a" fill-opacity="0.90" stroke="${starCol}" stroke-width="1.2"/>`;
+  out += `<text x="${px + pillW / 2}" y="${py + 14.5}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">${pillTxt}</text>`;
 
   svg.innerHTML = out;
 
@@ -1290,6 +1358,22 @@ function runAudit() {
   }
 
   document.getElementById("runtimeTag").textContent = `Exact 64³ FVM: ${r.elapsedMs.toFixed(1)} ms`;
+
+  // Update Power Margin Bar (visualizes P_min vs P_crit immediately)
+  const mLeft = document.getElementById("marginLeft");
+  const mRight = document.getElementById("marginRight");
+  const mFill = document.getElementById("marginFill");
+  const piUse = r.PiNuis;
+  const pct = Math.min(100, Math.max(4, (Math.log10(Math.max(piUse, 0.05)) - Math.log10(0.05)) / (Math.log10(20) - Math.log10(0.05)) * 100));
+  mFill.style.width = pct.toFixed(1) + "%";
+  mFill.style.background = col;
+  const pmNuisStr = r.PminNuis >= 100 ? Math.round(r.PminNuis) : r.PminNuis.toFixed(1);
+  mLeft.textContent = LANG === "zh"
+    ? `最小可检故障功率 P_min = ${pmNuisStr} W  vs  失控临界功率 P_crit = ${Math.round(r.Pcrit)} W`
+    : `Detectable P_min = ${pmNuisStr} W  vs  Runaway threshold P_crit = ${Math.round(r.Pcrit)} W`;
+  mRight.textContent = LANG === "zh"
+    ? `安全比 Π = ${piUse >= 10 ? piUse.toFixed(1) : piUse.toFixed(2)} ${piUse >= 1 ? "（≥1 致盲）" : "（<1 可预警）"}`
+    : `Ratio Π = ${piUse >= 10 ? piUse.toFixed(1) : piUse.toFixed(2)} ${piUse >= 1 ? "(≥1 Blind)" : "(<1 Observable)"}`;
 
   // 3-column prescriptions
   const rx1 = document.getElementById("rx1Text"), rx2 = document.getElementById("rx2Text"), rx3 = document.getElementById("rx3Text");
