@@ -370,6 +370,75 @@
     #printAuditSheet { display: block !important; width: 100%; }
     #printAuditSheet svg { width: 100%; height: auto; display: block; }
   }
+
+  /* Enhanced Verdict Case Identity, 3-Power Strip, Protocol Chips & Power Query */
+  .case-id-line {
+    font-size: 0.74rem; font-weight: 700; color: var(--subtle); margin-bottom: 4px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
+  .boundary-tag {
+    font-size: 0.69rem; font-weight: 750; padding: 1px 7px; border-radius: 999px;
+    background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+  }
+  .power-trio {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 8px; padding-top: 9px; border-top: 1px solid rgba(15,23,42,0.08);
+  }
+  .pt-cell {
+    background: rgba(255,255,255,0.72); border: 1px solid rgba(15,23,42,0.08);
+    border-radius: 8px; padding: 6px 10px;
+  }
+  .pt-lbl { font-size: 0.69rem; font-weight: 650; color: var(--subtle); }
+  .pt-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.02rem; font-weight: 800; color: var(--ink); margin-top: 1px; }
+  .proto-strip {
+    width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 0.71rem; color: var(--muted); padding-top: 6px;
+  }
+  .proto-btn {
+    border: none; background: transparent; padding: 0; color: var(--muted);
+    font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; text-underline-offset: 2px;
+  }
+  .proto-btn:hover { color: var(--ink); }
+  .mobile-jump { display: none; }
+
+  .query-bar {
+    margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+    background: #f8fafc; border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .query-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 650; color: var(--ink); }
+  .query-out { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .q-pill { background: #fff; border: 1px solid var(--border); padding: 3px 9px; border-radius: 7px; font-family: var(--mono); font-weight: 700; color: var(--ink); }
+
+  button:focus-visible, select:focus-visible, input:focus-visible, .ref-pt:focus-visible {
+    outline: 2px solid var(--accent-blue); outline-offset: 2px;
+  }
+
+  /* Responsive Mobile (390px results-first, guaranteed zero horizontal overflow) */
+  @media (max-width: 760px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .topbar { height: auto; padding: 8px 10px; }
+    .topbar-inner { flex-wrap: wrap; gap: 6px; }
+    .brand { flex: 1 1 100%; min-width: 0; }
+    .brand h1 { font-size: 0.90rem; white-space: normal; line-height: 1.25; }
+    .top-actions { width: 100%; justify-content: space-between; gap: 6px; }
+    .btn-primary { padding: 5px 10px; font-size: 0.74rem; }
+    .hide-mobile { display: none !important; }
+    .workspace { display: flex; flex-direction: column; padding: 0 10px; margin-top: 10px; gap: 12px; width: 100%; max-width: 100%; }
+    .right-col, .left-panel { width: 100%; max-width: 100%; min-width: 0; }
+    .right-col { order: -1; }
+    .verdict-strip, .panel { padding: 12px; width: 100%; max-width: 100%; overflow: hidden; }
+    .verdict-main { flex: 1 1 100%; min-width: 0; width: 100%; }
+    .case-id-line, .verdict-sentence, .proto-btn, .map-head h3 { overflow-wrap: anywhere; word-break: break-word; }
+    .mobile-jump { display: inline-flex; }
+    .power-trio { grid-template-columns: 1fr; gap: 6px; }
+    .pt-cell { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .verdict-right { width: 100%; justify-content: space-between; }
+    .quick-btns { width: 100%; }
+    .pi-hero { text-align: left; border-right: none; padding-right: 0; }
+    .map-stage { overflow-x: auto; max-width: 100%; }
+    .cli-box { flex: 1 1 100%; min-width: 0; }
+  }
 </style>
 </head>
 <body>
@@ -386,8 +455,8 @@
         <button class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
         <button class="lang-btn" id="btnZh" onclick="setLang('zh')">中文</button>
       </div>
-      <button class="btn-ghost" onclick="openCiteModal()" data-i18n="btnCite">Cite</button>
-      <a class="btn-ghost" href="https://github.com/ZhouYuFZU/battery-thermal-observability" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn-ghost hide-mobile" onclick="openCiteModal()" data-i18n="btnCite">Cite</button>
+      <a class="btn-ghost hide-mobile" href="https://github.com/ZhouYuFZU/battery-thermal-observability" target="_blank" rel="noopener">GitHub</a>
       <button class="btn-primary" onclick="openCardModal()" data-i18n="btnExportCard">Export Audit Card</button>
     </div>
   </div>
@@ -395,7 +464,7 @@
 
 <div class="workspace">
   <!-- LEFT CONTROL PANEL (Progressive Disclosure) -->
-  <aside class="panel left-panel">
+  <aside class="panel left-panel" id="paramsPanel">
     <div class="panel-head">
       <h2 data-i18n="paramsTitle">Cell &amp; Cooling Setup</h2>
       <span class="panel-meta" id="solveTimeMeta">64&sup3; FVM</span>
@@ -404,7 +473,8 @@
     <!-- 1. Grouped Preset Selector -->
     <div class="field-group">
       <div class="field-label"><span data-i18n="lblPreset">Commercial &amp; Next-Gen Preset</span></div>
-      <select id="presetSelect" class="preset-select" onchange="applyPreset(this.value)">
+      <select id="presetSelect" class="preset-select" onchange="if(this.value!=='custom') applyPreset(this.value)">
+        <option value="custom" id="optCustom">Custom Configuration</option>
         <optgroup label="Grid Thick &amp; Solid-State (Phase III)">
           <option value="280ah-liquid" selected>EVE LF280K 280 Ah — Liquid</option>
           <option value="280ah-air">EVE LF280K 280 Ah — Air</option>
@@ -520,9 +590,13 @@
 
   <!-- RIGHT CORE CANVAS -->
   <main class="right-col">
-    <!-- Single-row Verdict Strip -->
+    <!-- Single-row Verdict Strip + Case Identity + 3-Power Strip -->
     <section id="verdictStrip" class="verdict-strip p3">
       <div class="verdict-main">
+        <div class="case-id-line">
+          <span id="caseIdText">EVE LF280K 280 Ah (Liquid) · 71 × 173 × 207 mm</span>
+          <span id="boundaryTag" class="boundary-tag" style="display:none;"></span>
+        </div>
         <div class="verdict-title-row">
           <span class="phase-pill" id="phasePill"><span class="phase-dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</span>
         </div>
@@ -531,13 +605,31 @@
       <div class="verdict-right">
         <div class="pi-hero">
           <div class="pi-hero-lbl">&Pi;<sub>fault</sub></div>
-          <div class="pi-hero-val" id="piHeroVal" style="color:var(--p3);">13.22</div>
+          <div class="pi-hero-val" id="piHeroVal" style="color:var(--p3);">13.20</div>
         </div>
         <div class="quick-btns">
+          <button class="btn-sm mobile-jump" onclick="document.getElementById('paramsPanel').scrollIntoView({behavior:'smooth'})" data-i18n="btnJumpParams">Edit Params &darr;</button>
           <button class="btn-sm" id="btnPinAB" onclick="togglePinA()" data-i18n="btnPinA">Pin Baseline A</button>
           <button class="btn-sm" id="btnShare" onclick="copyShareLink()" data-i18n="btnShare">Copy Share Link</button>
           <button class="btn-sm" onclick="openCardModal()" data-i18n="btnCardSm">Audit Card</button>
         </div>
+      </div>
+      <div class="power-trio">
+        <div class="pt-cell">
+          <div class="pt-lbl" data-i18n="ptClean">Min detectable P<sub>min</sub> (clean)</div>
+          <div class="pt-val" id="ptValClean">574 W</div>
+        </div>
+        <div class="pt-cell">
+          <div class="pt-lbl" data-i18n="ptDrift">Min detectable P<sub>min</sub> (drift)</div>
+          <div class="pt-val" id="ptValDrift">815 W</div>
+        </div>
+        <div class="pt-cell">
+          <div class="pt-lbl" data-i18n="ptCrit">ARC T<sub>2</sub> reference power P<sub>crit</sub></div>
+          <div class="pt-val" id="ptValCrit">61.8 W</div>
+        </div>
+      </div>
+      <div class="proto-strip">
+        <button class="proto-btn" id="protoSummary" onclick="openAdvProtocol()"></button>
       </div>
     </section>
 
@@ -611,6 +703,16 @@
             <div class="score-val" id="valEis">46.2 min</div>
             <div class="score-sub" id="subEis"></div>
           </div>
+        </div>
+
+        <!-- Given-Power Detection Probability Query -->
+        <div class="query-bar">
+          <div class="query-left">
+            <label for="numQueryP" data-i18n="queryLbl">Test a fault power P<sub>f</sub> (W):</label>
+            <input class="num-input" type="number" id="numQueryP" min="0.01" max="50000" step="1" value="62" oninput="updatePowerQuery()">
+            <button class="btn-sm" onclick="setQueryToPcrit()" data-i18n="btnSetPcrit">Set = P<sub>crit</sub></button>
+          </div>
+          <div class="query-out" id="queryOut"></div>
         </div>
       </div>
 
@@ -846,6 +948,13 @@ function normPPF(p) {
   return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
 }
 
+function normCDF(x) {
+  const s = x < 0 ? -1 : 1, z = Math.abs(x) / Math.SQRT2;
+  const t = 1.0 / (1.0 + 0.3275911 * z);
+  const erf = 1.0 - (((((1.061405429*t - 1.453152027)*t + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t) * Math.exp(-z * z);
+  return 0.5 * (1.0 + s * erf);
+}
+
 function computeFiniteDomainHotspotRise(p, r0) {
   const nQ = 220, uMin = -13.0, du = 13.0 / (nQ - 1);
   const s = new Float64Array(nQ);
@@ -1006,7 +1115,8 @@ function auditPackJS(p) {
   const det = A00 * A11 - A01 * A01;
   const infoNuis = Math.max(1e-24, infoClean - (b0 * ((A11*b0 - A01*b1)/det) + b1 * ((-A01*b0 + A00*b1)/det)));
 
-  const zReq = normPPF(1.0 - P_FA) + normPPF(P_D);
+  const zFA = normPPF(1.0 - P_FA);
+  const zReq = zFA + normPPF(P_D);
   const PminClean = zReq / Math.sqrt(Math.max(infoClean, 1e-30));
   const PminNuis = zReq / Math.sqrt(Math.max(infoNuis, 1e-30));
   const dThotPerW = computeFiniteDomainHotspotRise(p, r0);
@@ -1015,6 +1125,7 @@ function auditPackJS(p) {
   const alphaPerp = p.k_perp / p.rho_cp;
   const tauD = (a * a) / alphaPerp;
   const FoTau = alphaPerp * p.tau_s / (a * a);
+  const Fo300 = alphaPerp * 300.0 / (a * a);
   const PiClean = PminClean / Pcrit;
   const PiNuis = PminNuis / Pcrit;
   const surfRatio = 1.0 / (1.0 + 0.5 * Bi_perp);
@@ -1026,8 +1137,9 @@ function auditPackJS(p) {
   const phaseActive = getPhase(Bi_perp, PiActive);
 
   return {
-    Bi_perp, surfRatio, tauD, FoTau, PminClean, PminNuis, Pcrit, PiClean, PiNuis,
+    Bi_perp, surfRatio, tauD, FoTau, Fo300, PminClean, PminNuis, Pcrit, PiClean, PiNuis,
     PminActive, PiActive, phaseClean: getPhase(Bi_perp, PiClean), phaseNuis: getPhase(Bi_perp, PiNuis), phaseActive,
+    infoClean, infoNuis, zFA, dThotPerW,
     h_eff: p.h_eff, a_mm: a * 1e3, elapsedMs: performance.now() - t0
   };
 }
@@ -1286,7 +1398,9 @@ const I18N = {
     citeTitle: "Cite This Work &amp; Audit Tool", citePlainLbl: "Plain-text reference:", copyPlain: "Copy Plain Text", copyBib: "Copy BibTeX",
     cardModalTitle: "1-Page 16:9 Engineering Audit Report Card",
     cardModalHint: "3200 &times; 1800 px Retina PNG (slides &amp; design reviews) or crisp A4 Landscape PDF via browser print.",
-    btnPrintPdf: "Print / Save PDF", btnDownloadPng: "Download 16:9 PNG (3200&times;1800)"
+    btnPrintPdf: "Print / Save PDF", btnDownloadPng: "Download 16:9 PNG (3200&times;1800)",
+    ptClean: "Min detectable P<sub>min</sub> (clean)", ptDrift: "Min detectable P<sub>min</sub> (drift)", ptCrit: "ARC T<sub>2</sub> reference P<sub>crit</sub>",
+    btnJumpParams: "Edit Params &darr;", queryLbl: "Test fault power P<sub>f</sub> (W):", btnSetPcrit: "Set = P<sub>crit</sub>"
   },
   zh: {
     title: "大电池热感知物理极限审计工具",
@@ -1326,7 +1440,9 @@ const I18N = {
     citeTitle: "引用本论文与交互审计工具", citePlainLbl: "纯文本引用：", copyPlain: "复制文本引用", copyBib: "复制 BibTeX",
     cardModalTitle: "单页 16:9 工程审计报告卡",
     cardModalHint: "支持一键导出 3200 &times; 1800 视网膜级 PNG（直接贴入汇报 PPT），或打印为 A4 横版矢量 PDF。",
-    btnPrintPdf: "打印 / 导出 PDF", btnDownloadPng: "下载 16:9 高清 PNG (3200&times;1800)"
+    btnPrintPdf: "打印 / 导出 PDF", btnDownloadPng: "下载 16:9 高清 PNG (3200&times;1800)",
+    ptClean: "最小可检功率 P<sub>min</sub>（无漂移）", ptDrift: "最小可检功率 P<sub>min</sub>（含漂移）", ptCrit: "ARC T<sub>2</sub> 参考功率 P<sub>crit</sub>",
+    btnJumpParams: "调整工况 &darr;", queryLbl: "给定故障功率查询 P<sub>f</sub> (W)：", btnSetPcrit: "设为 P<sub>crit</sub>"
   }
 };
 
@@ -1337,9 +1453,21 @@ let LANG = "en", FORM = "box", COOL_MODE = "direct", ACTIVE_PRESET = "280ah-liqu
 let LAST_PARAMS = null, LAST_RES = null, BASELINE_A = null;
 let rafPending = false;
 
-const fmtP = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1);
-const fmtPi = v => v >= 100 ? Math.round(v).toString() : (v >= 10 ? v.toFixed(2) : v.toFixed(2));
+const fmtP = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : (v >= 10 ? v.toFixed(1) : (v >= 1 ? v.toFixed(2) : v.toFixed(3)));
+const fmtPi = v => v >= 100 ? Math.round(v).toString() : (v >= 10 ? v.toFixed(2) : (v >= 0.1 ? v.toFixed(2) : v.toFixed(3)));
 const escXml = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function markCustom() {
+  ACTIVE_PRESET = "custom";
+  const sel = document.getElementById("presetSelect");
+  if (sel) sel.value = "custom";
+}
+
+function openAdvProtocol() {
+  const d = document.getElementById("advDrawer");
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
 function scheduleAudit() {
   if (rafPending) return;
@@ -1352,6 +1480,8 @@ function setLang(l) {
   document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
   document.getElementById("btnEn").classList.toggle("active", l === "en");
   document.getElementById("btnZh").classList.toggle("active", l === "zh");
+  const oc = document.getElementById("optCustom");
+  if (oc) oc.textContent = l === "zh" ? "自定义工况" : "Custom Configuration";
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
     if (I18N[l][k]) el.innerHTML = I18N[l][k];
@@ -1368,7 +1498,7 @@ function setForm(f, silent) {
   document.getElementById("cylDiamGroup").style.display = f === "cyl" ? "" : "none";
   document.getElementById("boxFootprint").style.display = f === "box" ? "" : "none";
   document.getElementById("cylHeight").style.display = f === "cyl" ? "" : "none";
-  if (!silent) { ACTIVE_PRESET = "custom"; scheduleAudit(); }
+  if (!silent) { markCustom(); scheduleAudit(); }
 }
 
 function setCoolMode(m, silent) {
@@ -1376,7 +1506,7 @@ function setCoolMode(m, silent) {
   document.getElementById("coolDirect").classList.toggle("active", m === "direct");
   document.getElementById("coolStack").classList.toggle("active", m === "stack");
   document.getElementById("coolStackInputs").style.display = m === "stack" ? "" : "none";
-  if (!silent) scheduleAudit();
+  if (!silent) { markCustom(); scheduleAudit(); }
 }
 
 function selectChem(name, t2, silent) {
@@ -1384,7 +1514,7 @@ function selectChem(name, t2, silent) {
   document.querySelectorAll(".chem-chip").forEach(b => b.classList.toggle("active", b.dataset.chem === name));
   document.getElementById("numT2").value = t2;
   document.getElementById("chemT2Readout").textContent = `${t2.toFixed(1)} °C`;
-  if (!silent) { ACTIVE_PRESET = "custom"; scheduleAudit(); }
+  if (!silent) { markCustom(); scheduleAudit(); }
 }
 
 function syncHeffToLog(h) {
@@ -1420,40 +1550,44 @@ function applyPreset(key, silent) {
 }
 
 // Input bindings
-document.getElementById("rngLx").addEventListener("input", e => { document.getElementById("numLx").value = e.target.value; ACTIVE_PRESET = "custom"; scheduleAudit(); });
-document.getElementById("numLx").addEventListener("input", e => { document.getElementById("rngLx").value = Math.min(Math.max(parseFloat(e.target.value)||6, 6), 120); ACTIVE_PRESET = "custom"; scheduleAudit(); });
-document.getElementById("rngD").addEventListener("input", e => { document.getElementById("numD").value = e.target.value; ACTIVE_PRESET = "custom"; scheduleAudit(); });
-document.getElementById("numD").addEventListener("input", e => { document.getElementById("rngD").value = Math.min(Math.max(parseFloat(e.target.value)||14, 14), 70); ACTIVE_PRESET = "custom"; scheduleAudit(); });
+document.getElementById("rngLx").addEventListener("input", e => { document.getElementById("numLx").value = e.target.value; markCustom(); scheduleAudit(); });
+document.getElementById("numLx").addEventListener("input", e => { document.getElementById("rngLx").value = Math.min(Math.max(parseFloat(e.target.value)||6, 6), 120); markCustom(); scheduleAudit(); });
+document.getElementById("rngD").addEventListener("input", e => { document.getElementById("numD").value = e.target.value; markCustom(); scheduleAudit(); });
+document.getElementById("numD").addEventListener("input", e => { document.getElementById("rngD").value = Math.min(Math.max(parseFloat(e.target.value)||14, 14), 70); markCustom(); scheduleAudit(); });
 document.getElementById("rngHeffLog").addEventListener("input", e => {
   const h = Math.round(Math.pow(10, parseFloat(e.target.value)));
   document.getElementById("numHeff").value = h;
-  setCoolMode("direct", true); ACTIVE_PRESET = "custom"; scheduleAudit();
+  setCoolMode("direct", true); markCustom(); scheduleAudit();
 });
 document.getElementById("numHeff").addEventListener("input", e => {
   syncHeffToLog(parseFloat(e.target.value) || 10);
-  setCoolMode("direct", true); ACTIVE_PRESET = "custom"; scheduleAudit();
+  setCoolMode("direct", true); markCustom(); scheduleAudit();
 });
 ["numLy","numLz","numH","numHcool","numTtim","numKtim","numRcont","numKperp","numKpara","numRhocp","numTau","numSig","numR0"].forEach(id => {
-  document.getElementById(id).addEventListener("input", () => { ACTIVE_PRESET = "custom"; scheduleAudit(); });
+  document.getElementById(id).addEventListener("input", () => { markCustom(); scheduleAudit(); });
 });
 document.getElementById("numT2").addEventListener("input", e => {
   const v = parseFloat(e.target.value) || 139;
   document.getElementById("chemT2Readout").textContent = `${v.toFixed(1)} °C`;
   document.querySelectorAll(".chem-chip").forEach(b => b.classList.remove("active"));
-  ACTIVE_CHEM = "Custom"; ACTIVE_PRESET = "custom"; scheduleAudit();
+  ACTIVE_CHEM = "Custom"; markCustom(); scheduleAudit();
 });
 
 function readParams() {
   const g = id => parseFloat(document.getElementById(id).value) || 0;
   let h_eff = Math.max(1.0, g("numHeff"));
-  let plateFactor = null;
+  let plateFactor = null, stack = null;
   if (COOL_MODE === "stack") {
     const hCool = Math.max(1.0, g("numHcool"));
-    const Rtim = (g("numTtim") * 1e-3) / Math.max(0.05, g("numKtim"));
-    const Rcont = g("numRcont") * 1e-4;
+    const tTim = Math.max(0, g("numTtim"));
+    const kTim = Math.max(0.05, g("numKtim"));
+    const rCont = Math.max(0, g("numRcont"));
+    const Rtim = (tTim * 1e-3) / kTim;
+    const Rcont = rCont * 1e-4;
     const Rcool = 1.0 / hCool;
     h_eff = 1.0 / (Rcool + Rtim + Rcont);
     plateFactor = Rcool / (Rtim + Rcool);
+    stack = { h_cool: hCool, t_tim_mm: tTim, k_tim: kTim, R_cont_e4: rCont };
     document.getElementById("numHeff").value = Math.round(h_eff);
     syncHeffToLog(h_eff);
     document.getElementById("stackSummary").innerHTML = LANG === "zh"
@@ -1461,15 +1595,15 @@ function readParams() {
       : `Series h<sub>eff</sub> = <strong>${h_eff.toFixed(1)}</strong> W m<sup>&minus;2</sup> K<sup>&minus;1</sup> &middot; Cold-plate &times;${plateFactor.toFixed(2)}`;
   }
   const D = Math.max(8, g("numD"));
+  const Lx = Math.max(4, g("numLx")), Ly = Math.max(30, g("numLy")), Lz = Math.max(30, g("numLz")), H = Math.max(30, g("numH"));
   const label = ACTIVE_PRESET !== "custom" && PRESETS[ACTIVE_PRESET]
     ? PRESETS[ACTIVE_PRESET].label
     : (FORM === "box"
-        ? `Custom ${g("numLx")} mm ${ACTIVE_CHEM} (h=${Math.round(h_eff)})`
-        : `Custom Ø${D} mm ${ACTIVE_CHEM} (h=${Math.round(h_eff)})`);
+        ? (LANG === "zh" ? `自定义方形/软包 (${Lx} mm)` : `Custom Prismatic/Pouch (${Lx} mm)`)
+        : (LANG === "zh" ? `自定义圆柱 (Ø${D}×${H} mm)` : `Custom Cylinder (Ø${D}×${H} mm)`));
   return {
-    preset: ACTIVE_PRESET, label, chem: ACTIVE_CHEM, form: FORM,
-    Lx_mm: Math.max(4, g("numLx")), Ly_mm: Math.max(30, g("numLy")), Lz_mm: Math.max(30, g("numLz")),
-    R_mm: D * 0.5, D_mm: D, H_mm: Math.max(30, g("numH")),
+    preset: ACTIVE_PRESET, label, chem: ACTIVE_CHEM, form: FORM, coolMode: COOL_MODE, stack,
+    Lx_mm: Lx, Ly_mm: Ly, Lz_mm: Lz, R_mm: D * 0.5, D_mm: D, H_mm: H,
     k_perp: Math.max(0.1, g("numKperp")), k_para: Math.max(2, g("numKpara")),
     rho_cp: Math.max(1.0, g("numRhocp")) * 1e6,
     h_eff, plateFactor,
@@ -1484,13 +1618,21 @@ function buildShareURL(p) {
     ? (location.origin + location.pathname)
     : "https://zhouyufzu.github.io/battery-thermal-observability/";
   const q = new URLSearchParams();
-  if (p.preset !== "custom" && p.tau_s === 300 && p.sigma_T === 0.5 && p.r0_mm === 2.5 && p.driftMode && COOL_MODE === "direct") {
+  if (p.preset !== "custom" && p.tau_s === 300 && p.sigma_T === 0.5 && p.r0_mm === 2.5 && p.driftMode && p.coolMode === "direct") {
     q.set("preset", p.preset);
   } else {
     q.set("form", p.form);
     if (p.form === "box") { q.set("Lx", p.Lx_mm); q.set("Ly", p.Ly_mm); q.set("Lz", p.Lz_mm); }
     else { q.set("D", p.D_mm); q.set("H", p.H_mm); }
-    q.set("h", Math.round(p.h_eff));
+    if (p.coolMode === "stack" && p.stack) {
+      q.set("cool", "stack");
+      q.set("hc", p.stack.h_cool);
+      q.set("ttim", p.stack.t_tim_mm);
+      q.set("ktim", p.stack.k_tim);
+      q.set("rc", p.stack.R_cont_e4);
+    } else {
+      q.set("h", Math.round(p.h_eff));
+    }
     q.set("kp", p.k_perp); q.set("ka", p.k_para); q.set("rcp", (p.rho_cp / 1e6).toFixed(2));
     q.set("T2", p.T2_C);
     if (p.tau_s !== 300) q.set("tau", p.tau_s);
@@ -1509,11 +1651,21 @@ function syncURL(p) {
 
 function loadFromURL() {
   const q = new URLSearchParams(location.search);
-  if (q.get("lang") === "zh") setLang("zh");
+  if (q.get("lang") === "zh") {
+    LANG = "zh";
+    document.documentElement.lang = "zh-CN";
+    document.getElementById("btnEn").classList.remove("active");
+    document.getElementById("btnZh").classList.add("active");
+    document.getElementById("optCustom").textContent = "自定义工况";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (I18N.zh[k]) el.innerHTML = I18N.zh[k];
+    });
+  }
   const pr = q.get("preset");
   if (pr && PRESETS[pr]) { applyPreset(pr, true); return true; }
-  if (!q.has("form") && !q.has("Lx") && !q.has("D") && !q.has("h")) return false;
-  ACTIVE_PRESET = "custom";
+  if (!q.has("form") && !q.has("Lx") && !q.has("D") && !q.has("h") && !q.has("hc")) return false;
+  markCustom();
   const form = q.get("form") === "cyl" ? "cyl" : "box";
   setForm(form, true);
   if (q.has("Lx")) { document.getElementById("numLx").value = q.get("Lx"); document.getElementById("rngLx").value = Math.min(Math.max(parseFloat(q.get("Lx")),6),120); }
@@ -1521,7 +1673,17 @@ function loadFromURL() {
   if (q.has("Lz")) document.getElementById("numLz").value = q.get("Lz");
   if (q.has("D"))  { document.getElementById("numD").value = q.get("D"); document.getElementById("rngD").value = Math.min(Math.max(parseFloat(q.get("D")),14),70); }
   if (q.has("H"))  document.getElementById("numH").value = q.get("H");
-  if (q.has("h"))  { document.getElementById("numHeff").value = q.get("h"); syncHeffToLog(parseFloat(q.get("h"))); }
+  if (q.get("cool") === "stack" || q.has("hc")) {
+    setCoolMode("stack", true);
+    if (q.has("hc"))   document.getElementById("numHcool").value = q.get("hc");
+    if (q.has("ttim")) document.getElementById("numTtim").value = q.get("ttim");
+    if (q.has("ktim")) document.getElementById("numKtim").value = q.get("ktim");
+    if (q.has("rc"))   document.getElementById("numRcont").value = q.get("rc");
+  } else if (q.has("h")) {
+    setCoolMode("direct", true);
+    document.getElementById("numHeff").value = q.get("h");
+    syncHeffToLog(parseFloat(q.get("h")));
+  }
   if (q.has("kp")) document.getElementById("numKperp").value = q.get("kp");
   if (q.has("ka")) document.getElementById("numKpara").value = q.get("ka");
   if (q.has("rcp")) document.getElementById("numRhocp").value = q.get("rcp");
@@ -1529,6 +1691,9 @@ function loadFromURL() {
     const t2 = parseFloat(q.get("T2"));
     document.getElementById("numT2").value = t2;
     document.getElementById("chemT2Readout").textContent = `${t2.toFixed(1)} °C`;
+    const chemMatch = [["LFP",198.4],["NMC",138.8],["NMC811",126.3],["Na-ion",186.5]].find(x => Math.abs(x[1]-t2)<0.2);
+    ACTIVE_CHEM = chemMatch ? chemMatch[0] : "Custom";
+    document.querySelectorAll(".chem-chip").forEach(b => b.classList.toggle("active", b.dataset.chem === ACTIVE_CHEM));
   }
   if (q.has("tau")) document.getElementById("numTau").value = q.get("tau");
   if (q.has("sig")) document.getElementById("numSig").value = q.get("sig");
@@ -1585,26 +1750,24 @@ function buildPhaseMapSVGContent(res, params, opts) {
   out += `<text x="${xBi2 + 12}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#92400e">${tP2}</text>`;
   out += `<text x="${ml + 9}" y="${yFo015 + 18}" font-size="11.5" font-weight="700" fill="#991b1b">${tP3} (Π<tspan baseline-shift="sub" font-size="72%">fault</tspan> ≥ 1)</text>`;
 
-  // Right tau_D axis synchronized with current warning horizon tau
-  const tauMin = params.tau_s / 60.0;
+  // Right tau_D axis on unified 300 s reference plane (exact match to 22 nominal cells!)
   for (const [tm, lbl] of [[0.5,"0.5 min"],[1,"1 min"],[5,"5 min"],[30,"30 min"],[60,"60 min"],[180,"3 h"]]) {
-    const foVal = tauMin / tm;
-    if (foVal < 0.022 || foVal > 17.0) continue;
+    const foVal = 5.0 / tm;
     const gy = sy(foVal);
     out += `<line x1="${ml + pw}" y1="${gy}" x2="${ml + pw + 5}" y2="${gy}" stroke="#64748b"/>`;
     out += `<text x="${ml + pw + 9}" y="${gy + 4}" font-size="10.5" fill="#475569" font-family="ui-monospace,Menlo,Consolas,monospace">${lbl}</text>`;
   }
 
-  // Frame & Axis titles (ZERO underscores, strict XML safe!)
+  // Frame & Axis titles (ZERO underscores, strict XML safe, unified 300 s geometry plane!)
   out += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#94a3b8" stroke-width="1.1"/>`;
   out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi" : "Cooling intensity: Biot number Bi"}<tspan baseline-shift="sub" font-size="74%">⊥</tspan></text>`;
-  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "热扩散速度 Fo" : "Diffusion speed Fo"}<tspan baseline-shift="sub" font-size="74%">τ</tspan> (τ = ${params.tau_s} s)</text>`;
+  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "参考扩散数 Fo" : "Reference Fourier Fo"}<tspan baseline-shift="sub" font-size="74%">300s</tspan></text>`;
   out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#475569">${LANG === "zh" ? "热量穿壳时间 τ" : "Heat crossing time τ"}<tspan baseline-shift="sub" font-size="74%">D</tspan></text>`;
 
-  // 22 reference cells
+  // 22 reference cells (with keyboard tabindex when interactive)
   REF_22.forEach((c, idx) => {
     const cx = sx(c.Bi), cy = sy(c.Fo), col = phCol[c.ph];
-    const cls = opts.interactive ? ` class="ref-pt" data-idx="${idx}" style="cursor:pointer"` : "";
+    const cls = opts.interactive ? ` class="ref-pt" data-idx="${idx}" tabindex="0" role="button" aria-label="${escXml(c.n)}" style="cursor:pointer"` : "";
     if (c.ph === "Phase I") {
       out += `<circle${cls} cx="${cx}" cy="${cy}" r="5.3" fill="${col}" stroke="#0f172a" stroke-width="0.95"/>`;
     } else if (c.ph === "Phase II") {
@@ -1617,12 +1780,12 @@ function buildPhaseMapSVGContent(res, params, opts) {
     }
   });
 
-  // Live user pack coordinates
-  const ux = sx(res.Bi_perp), uy = sy(res.FoTau);
+  // Live user pack coordinates strictly on the same (Bi_perp, Fo_300s) plane!
+  const ux = sx(res.Bi_perp), uy = sy(res.Fo300);
 
   // Optional Baseline A + Vector Arrow A -> B
   if (BASELINE_A) {
-    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.FoTau);
+    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.Fo300);
     const dist = Math.hypot(ux - ax, uy - ay);
     if (dist > 14) {
       const shrink = 13 / dist;
@@ -1652,12 +1815,13 @@ function buildPhaseMapSVGContent(res, params, opts) {
     out += `<text x="${ux}" y="${uy - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">B</text>`;
   }
 
-  // Clean Callout Pill (ZERO underscores; avoids covering A -> B arrow!)
+  // Clean Callout Pill (shows tau explicitly if tau != 300 s; avoids covering A -> B arrow!)
   const piTxt = fmtPi(res.PiActive), pmTxt = fmtP(res.PminActive);
-  const pillW = 148, pillH = 23;
+  const tauNote = params.tau_s !== 300 ? ` · ${params.tau_s}s` : "";
+  const pillW = params.tau_s !== 300 ? 186 : 154, pillH = 23;
   let px, py;
   if (BASELINE_A) {
-    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.FoTau);
+    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.Fo300);
     const arrowFromLeft = ax < ux - 8 && Math.abs(ay - uy) < 40;
     if (arrowFromLeft) {
       px = Math.min(Math.max(ux - pillW / 2, ml + 6), ml + pw - pillW - 6);
@@ -1671,7 +1835,7 @@ function buildPhaseMapSVGContent(res, params, opts) {
     py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
   }
   out += `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="6" fill="#0f172a" fill-opacity="0.92" stroke="${starCol}" stroke-width="1.2"/>`;
-  out += `<text x="${px + pillW / 2}" y="${py + 15}" text-anchor="middle" font-size="10.4" font-weight="700" fill="#f8fafc" font-family="ui-monospace,Menlo,Consolas,monospace">Π = ${piTxt} · P<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${pmTxt} W</text>`;
+  out += `<text x="${px + pillW / 2}" y="${py + 15}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#f8fafc" font-family="ui-monospace,Menlo,Consolas,monospace">Π = ${piTxt} · P<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${pmTxt} W${tauNote}</text>`;
   return out;
 }
 
@@ -1682,19 +1846,24 @@ function drawPhaseMap(res, params) {
   });
   const tip = document.getElementById("mapTooltip");
   svg.querySelectorAll(".ref-pt").forEach(el => {
-    el.addEventListener("mouseenter", () => {
+    const showTip = (clientX, clientY) => {
       const c = REF_22[parseInt(el.dataset.idx, 10)];
       const tauMin = (5.0 / c.Fo).toFixed(1);
       const col = c.ph === "Phase I" ? "#34d399" : (c.ph === "Phase II" ? "#fbbf24" : "#f87171");
-      tip.innerHTML = `<strong>${escXml(c.n)}</strong><br>Bi<sub>&perp;</sub> = ${c.Bi.toFixed(2)} &middot; Fo<sub>300s</sub> = ${c.Fo.toFixed(3)}<br>&tau;<sub>D</sub> &approx; ${tauMin} min &middot; &Pi;<sub>fault</sub> = ${c.Pi} (drift ${c.PiN})<br><span style="color:${col};font-weight:700;">${c.ph}</span>`;
-      tip.style.opacity = 1;
-    });
-    el.addEventListener("mousemove", ev => {
+      tip.innerHTML = `<strong>${escXml(c.n)}</strong><br>Bi<sub>&perp;</sub> = ${c.Bi.toFixed(2)} &middot; Fo<sub>300s</sub> = ${c.Fo.toFixed(3)}<br>&tau;<sub>D</sub> &approx; ${tauMin} min &middot; &Pi;<sub>fault</sub> = ${c.Pi} (drift ${c.PiN})<br><span style="color:${col};font-weight:700;">${c.ph} (300 s nominal)</span>`;
       const rect = svg.getBoundingClientRect();
-      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 230) + "px";
-      tip.style.top = Math.max(ev.clientY - rect.top - 64, 8) + "px";
-    });
+      tip.style.left = Math.min(Math.max(clientX - rect.left + 14, 8), rect.width - 230) + "px";
+      tip.style.top = Math.max(clientY - rect.top - 64, 8) + "px";
+      tip.style.opacity = 1;
+    };
+    el.addEventListener("mouseenter", ev => showTip(ev.clientX, ev.clientY));
+    el.addEventListener("mousemove", ev => showTip(ev.clientX, ev.clientY));
     el.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+    el.addEventListener("focus", () => {
+      const br = el.getBoundingClientRect();
+      showTip(br.left + br.width / 2, br.top);
+    });
+    el.addEventListener("blur", () => { tip.style.opacity = 0; });
   });
 }
 
@@ -1707,13 +1876,13 @@ function getPhaseNarrative(r, p) {
     const title = ph === "Phase I" ? "Phase I — 壳表可观区" : (ph === "Phase II" ? "Phase II — 过渡 / 需辅助传感" : "Phase III — 壳表致盲区（必配非热旁路）");
     let sent;
     if (ph === "Phase III") {
-      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = "慢扩散主导致盲：即使风冷较弱，内短路热量仍无法在预警窗口内穿透厚电芯。";
-      else if (r.FoTau < 0.15) sent = "双物理锁同时关闭：强冷却钉扎壳表（高 Bi⊥）且厚电极竖起指数扩散墙（低 Fo）。";
-      else sent = "强冷却主导致盲：极高 Bi⊥ 散热将外壳钉扎在冷却液温度附近，抹除故障温升信号。";
+      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = `在当前 ${p.tau_s} s 窗内慢扩散主导致盲：最小可检功率 (${fmtP(r.PminActive)} W) 超过 ARC 参考功率 (${fmtP(r.Pcrit)} W)，即使风冷较弱也存在盲区。`;
+      else if (r.FoTau < 0.15) sent = `在当前 ${p.tau_s} s 窗内双物理锁关闭：最小可检功率 (${fmtP(r.PminActive)} W) 远高于 ARC 参考功率 (${fmtP(r.Pcrit)} W)，壳表温升无法及时预警。`;
+      else sent = `在当前 ${p.tau_s} s 窗内强冷却主导致盲：最小可检功率 (${fmtP(r.PminActive)} W) 高于 ARC 参考功率 (${fmtP(r.Pcrit)} W)，高 Bi⊥ 散热抹除壳表信号。`;
     } else if (ph === "Phase II") {
-      sent = "强对流边界衰减（Bi⊥ ≥ 2）：纯壳表观测器在变流量冷却下易产生数十度滞后，需解耦芯温与故障通道。";
+      sent = `在当前 ${p.tau_s} s 窗内处于强冷却过渡区：Pmin (${fmtP(r.PminActive)} W) 仍低于 Pcrit (${fmtP(r.Pcrit)} W)，但高 Bi⊥ 下纯壳表模型对流量漂移高度敏感。`;
     } else {
-      sent = "低 Bi⊥ 且热扩散迅速：稀疏外部热敏电阻配合一阶物理观测器即可可靠覆盖芯温与失控前预警。";
+      sent = `在当前 ${p.tau_s} s 窗内可检功率 (${fmtP(r.PminActive)} W) 显著低于模型热点达 ARC T2 参考功率 (${fmtP(r.Pcrit)} W)，外部热敏电阻在该协议下具备物理可观裕度。`;
     }
     const r1 = r.Bi_perp >= 2.0
       ? `稳态壳表费舍尔信息已衰减 ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%。严禁将安全 NTC 贴在液冷板外侧；不对称双面冷却时取对置面均值消偏。`
@@ -1731,13 +1900,13 @@ function getPhaseNarrative(r, p) {
     const title = ph === "Phase I" ? "Phase I — Surface-Observable" : (ph === "Phase II" ? "Phase II — Transitional Regime" : "Phase III — Surface-Blind (Bypass Required)");
     let sent;
     if (ph === "Phase III") {
-      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = "Diffusion-walled: slow through-plane conduction traps fault heat inside the stack even under mild air cooling.";
-      else if (r.FoTau < 0.15) sent = "Dual-locked: strong cooling pins the outer casing while slow diffusion blocks early fault heat.";
-      else sent = "Cooling-pinned: extreme surface heat removal masks internal fault signatures before runaway onset.";
+      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = `Diffusion-walled over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W) even under mild air cooling.`;
+      else if (r.FoTau < 0.15) sent = `Dual-locked over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W) due to cooling pinning and slow diffusion.`;
+      else sent = `Cooling-pinned over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W), creating a pre-trigger blind window.`;
     } else if (ph === "Phase II") {
-      sent = "Boundary-attenuated: surface-only observers lose accuracy under cooling shifts; add EIS core tracking and fast bypass.";
+      sent = `Transitional over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) remains below Pcrit (${fmtP(r.Pcrit)} W), but high Bi⊥ degrades surface-only observers under flow shifts.`;
     } else {
-      sent = "Physically observable: low Biot pinning and fast through-plane diffusion preserve external thermistor fidelity.";
+      sent = `Observable under this ${p.tau_s} s protocol: detectable power (${fmtP(r.PminActive)} W) stays well below the ARC T2 reference threshold (${fmtP(r.Pcrit)} W).`;
     }
     const r1 = r.Bi_perp >= 2.0
       ? `Steady Fisher info drops ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%. Keep safety NTCs off cold plates; average opposite faces under asymmetric cooling.`
@@ -1769,7 +1938,17 @@ function runAudit() {
   // Topbar / panel runtime
   document.getElementById("solveTimeMeta").textContent = `${p.form === "box" ? "64³" : "64×64"} FVM · ${r.elapsedMs.toFixed(0)} ms`;
 
-  // Verdict Strip
+  // Verdict Strip: Case ID, Boundary Note, 3-Power Strip & Protocol Chips
+  const dimsTxt = p.form === "box" ? `${p.Lx_mm} × ${p.Ly_mm} × ${p.Lz_mm} mm` : `Ø${p.D_mm} × ${p.H_mm} mm`;
+  document.getElementById("caseIdText").textContent = `${p.label} · ${dimsTxt} · h = ${p.h_eff.toFixed(0)} W m⁻² K⁻¹ · ${p.chem} (T₂ ${p.T2_C} °C)`;
+  const bTag = document.getElementById("boundaryTag");
+  if (r.PiActive >= 0.80 && r.PiActive <= 1.25) {
+    bTag.style.display = "inline-block";
+    bTag.textContent = LANG === "zh" ? "临界区 (Π ≈ 1)：建议实测导热/接触热阻" : "Near boundary (Π ≈ 1): verify stack conductances";
+  } else {
+    bTag.style.display = "none";
+  }
+
   const strip = document.getElementById("verdictStrip");
   strip.className = `verdict-strip ${phClass}`;
   document.getElementById("phasePill").innerHTML = `<span class="phase-dot" style="background:${phCol};"></span> ${escXml(nar.title)}`;
@@ -1777,6 +1956,19 @@ function runAudit() {
   const piEl = document.getElementById("piHeroVal");
   piEl.textContent = fmtPi(r.PiActive);
   piEl.style.color = phCol;
+
+  document.getElementById("ptValClean").textContent = `${fmtP(r.PminClean)} W`;
+  document.getElementById("ptValDrift").textContent = `${fmtP(r.PminNuis)} W`;
+  document.getElementById("ptValCrit").textContent = `${fmtP(r.Pcrit)} W`;
+  document.getElementById("protoSummary").innerHTML = LANG === "zh"
+    ? `当前协议：${p.tau_s} s 窗 · 目标检出率 99% · 误报率 10<sup>&minus;4</sup> · &sigma;<sub>T</sub> = ${p.sigma_T} &deg;C · 源宽 r<sub>0</sub> = ${p.r0_mm} mm · 初始 40 &deg;C · ${p.driftMode ? "含包级漂移" : "无漂移基准"}（点击修改）`
+    : `Protocol: ${p.tau_s} s window · P<sub>D</sub> 99% · P<sub>FA</sub> 10<sup>&minus;4</sup> · &sigma;<sub>T</sub> = ${p.sigma_T} &deg;C · r<sub>0</sub> = ${p.r0_mm} mm · T<sub>0</sub> = 40 &deg;C · ${p.driftMode ? "Drift ON" : "Clean baseline"} (edit)`;
+
+  // Keep power query synced on preset switch if user hasn't manually edited or first load
+  if (!window._userEditedQuery) {
+    document.getElementById("numQueryP").value = r.Pcrit >= 10 ? Math.round(r.Pcrit) : +r.Pcrit.toFixed(1);
+  }
+  updatePowerQuery();
 
   // A/B Delta Strip
   updateABStrip();
@@ -1830,14 +2022,42 @@ function runAudit() {
   document.getElementById("rx2Text").textContent = nar.r2;
   document.getElementById("rx3Text").textContent = nar.r3;
 
-  // Tab 3: CLI preview
+  // Tab 3: CLI preview (exact parity including stack mode & r0_mm!)
+  const coolArgs = (p.coolMode === "stack" && p.stack)
+    ? `--h_cool ${p.stack.h_cool} --t_tim_mm ${p.stack.t_tim_mm} --k_tim ${p.stack.k_tim} --R_cont ${(p.stack.R_cont_e4 * 1e-4).toExponential(1)}`
+    : `--h_eff ${p.h_eff.toFixed(1)}`;
   const cli = p.form === "box"
-    ? `python audit_battery_pack.py --form box --Lx_mm ${p.Lx_mm} --Ly_mm ${p.Ly_mm} --Lz_mm ${p.Lz_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`
-    : `python audit_battery_pack.py --form cyl --R_mm ${p.R_mm} --H_mm ${p.H_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`;
+    ? `python audit_battery_pack.py --form box --Lx_mm ${p.Lx_mm} --Ly_mm ${p.Ly_mm} --Lz_mm ${p.Lz_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} ${coolArgs} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T} --r0_mm ${p.r0_mm}`
+    : `python audit_battery_pack.py --form cyl --R_mm ${p.R_mm} --H_mm ${p.H_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} ${coolArgs} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T} --r0_mm ${p.r0_mm}`;
   document.getElementById("cliPreview").textContent = cli;
 
   drawPhaseMap(r, p);
 }
+
+function setQueryToPcrit() {
+  if (!LAST_RES) return;
+  window._userEditedQuery = false;
+  document.getElementById("numQueryP").value = LAST_RES.Pcrit >= 10 ? Math.round(LAST_RES.Pcrit) : +LAST_RES.Pcrit.toFixed(2);
+  updatePowerQuery();
+}
+
+function updatePowerQuery() {
+  if (!LAST_RES || !LAST_PARAMS) return;
+  const pf = Math.max(0, parseFloat(document.getElementById("numQueryP").value) || 0);
+  const pdClean = 100 * normCDF(pf * Math.sqrt(LAST_RES.infoClean) - LAST_RES.zFA);
+  const pdDrift = 100 * normCDF(pf * Math.sqrt(LAST_RES.infoNuis) - LAST_RES.zFA);
+  const dT = pf * LAST_RES.dThotPerW;
+  const tHot = 40.0 + dT;
+  const overT2 = tHot >= LAST_PARAMS.T2_C;
+  document.getElementById("queryOut").innerHTML = LANG === "zh"
+    ? `<span>无漂移检出率 <span class="q-pill">${pdClean.toFixed(1)}%</span></span>
+       <span>含漂移检出率 <span class="q-pill">${pdDrift.toFixed(1)}%</span></span>
+       <span>${LAST_PARAMS.tau_s} s 热点 <span class="q-pill" style="${overT2 ? "color:var(--p3);border-color:var(--p3-bd);" : ""}">${tHot.toFixed(0)} &deg;C (+${dT.toFixed(0)} K)</span></span>`
+    : `<span>P<sub>D</sub> (clean) <span class="q-pill">${pdClean.toFixed(1)}%</span></span>
+       <span>P<sub>D</sub> (drift) <span class="q-pill">${pdDrift.toFixed(1)}%</span></span>
+       <span>Hotspot at ${LAST_PARAMS.tau_s} s <span class="q-pill" style="${overT2 ? "color:var(--p3);border-color:var(--p3-bd);" : ""}">${tHot.toFixed(0)} &deg;C (+${dT.toFixed(0)} K)</span></span>`;
+}
+document.getElementById("numQueryP").addEventListener("input", () => { window._userEditedQuery = true; });
 
 // ============================================================================
 // 8. A/B COMPARISON, TABS, SHARE LINK & CITE MODAL
@@ -1867,16 +2087,21 @@ function updateABStrip() {
   const strip = document.getElementById("abStrip");
   if (!BASELINE_A || !LAST_RES) { strip.classList.remove("show"); return; }
   strip.classList.add("show");
-  const a = BASELINE_A.res, b = LAST_RES;
+  const pa = BASELINE_A.params, pb = LAST_PARAMS, a = BASELINE_A.res, b = LAST_RES;
   const ratioPi = b.PiActive / Math.max(a.PiActive, 1e-6);
   const rTxt = ratioPi >= 1 ? `&times;${ratioPi.toFixed(2)}` : `&divide;${(1 / ratioPi).toFixed(2)}`;
+  const protoDiff = (pa.tau_s !== pb.tau_s || pa.sigma_T !== pb.sigma_T || pa.r0_mm !== pb.r0_mm || pa.driftMode !== pb.driftMode);
+  const protoWarn = protoDiff
+    ? `<span class="ab-tag" style="background:#b45309;color:#fff;">${LANG === "zh" ? `⚠ 协议不同 (${pa.tau_s}s → ${pb.tau_s}s)` : `⚠ Protocol differs (${pa.tau_s}s → ${pb.tau_s}s)`}</span>`
+    : "";
   document.getElementById("abMetrics").innerHTML = `
     <strong>A &rarr; B:</strong>
-    <span>${escXml(BASELINE_A.params.label)} &rarr; ${escXml(LAST_PARAMS.label)}</span>
-    <span class="ab-tag">Bi<sub>&perp;</sub>: ${a.Bi_perp.toFixed(2)} &rarr; ${b.Bi_perp.toFixed(2)}</span>
-    <span class="ab-tag">Fo<sub>&tau;</sub>: ${a.FoTau.toFixed(3)} &rarr; ${b.FoTau.toFixed(3)}</span>
+    <span>${escXml(pa.label)} &rarr; ${escXml(pb.label)}</span>
+    <span class="ab-tag">P<sub>min</sub>: ${fmtP(a.PminActive)} &rarr; ${fmtP(b.PminActive)} W</span>
+    <span class="ab-tag">P<sub>crit</sub>: ${fmtP(a.Pcrit)} &rarr; ${fmtP(b.Pcrit)} W</span>
     <span class="ab-tag">&Pi;<sub>fault</sub>: ${fmtPi(a.PiActive)} &rarr; ${fmtPi(b.PiActive)} (${rTxt})</span>
     <span class="ab-tag">${a.phaseActive} &rarr; ${b.phaseActive}</span>
+    ${protoWarn}
   `;
 }
 
