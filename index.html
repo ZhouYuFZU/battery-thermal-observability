@@ -642,7 +642,7 @@
         <div>
           <strong data-i18n="lawsLbl">Governing Physical Laws:</strong>
           <span class="law-pill">I_surf &prop; Bi&perp;&minus;&sup2;</span>
-          <span class="law-pill">P_min &prop; (1+Bi&perp;) exp(1 / 4Fo_&tau;)</span>
+          <span class="law-pill">P_min &prop; (1+2Bi&perp;Fo_&tau;) Fo_&tau;&minus;&sup2; exp(1/4Fo_&tau;)</span>
           <span class="law-pill">T_core = (1+d/2)T_EIS &minus; (d/2)T_surf</span>
           <span class="law-pill">&Pi;_fault = P_min / P_crit &ge; 1</span>
         </div>
@@ -791,20 +791,80 @@ function build1DRadialFVM(R, kr, hr, Nr) {
   return { evals, Phi, rc, Avol, fR };
 }
 
-function computeAnisotropicHotspotRise(ts, Pf, kPerp, kPara, rhoCp, r0) {
-  const aPerp = kPerp / rhoCp;
-  const aPara = kPara / rhoCp;
-  const pref = Pf / (rhoCp * Math.pow(2.0 * Math.PI, 1.5));
-  const N = 400;
-  const uMin = -8.0, du = 8.0 / (N - 1);
-  let trap = 0.0;
-  const s0 = ts * Math.exp(uMin);
-  for (let i = 0; i < N; i++) {
-    const s = ts * Math.exp(uMin + i * du);
-    const val = s / Math.sqrt((r0 * r0 + 2.0 * aPerp * s) * Math.pow(r0 * r0 + 2.0 * aPara * s, 2));
-    trap += (i === 0 || i === N - 1 ? 0.5 : 1.0) * val * du;
+function computeFiniteDomainHotspotRise(p, r0) {
+  const nQ = 220, uMin = -13.0, du = 13.0 / (nQ - 1);
+  const s = new Float64Array(nQ);
+  for (let q = 0; q < nQ; q++) s[q] = p.tau_s * Math.exp(uMin + q * du);
+
+  const eval1D = (evals, w) => {
+    const idx = activeIndices(w, 1e-10);
+    const out = new Float64Array(nQ);
+    let g0 = 0;
+    for (const m of idx) {
+      g0 += w[m];
+      const rate = evals[m] / p.rho_cp;
+      const wm = w[m];
+      for (let q = 0; q < nQ; q++) out[q] += wm * Math.exp(-rate * s[q]);
+    }
+    return { G: out, g0 };
+  };
+
+  if (p.form === "box") {
+    const Lx = p.Lx_mm * 1e-3;
+    const Ly = Math.min(p.Ly_mm * 1e-3, 0.36); // >360 mm lateral faces are >4x diffusion length away
+    const Lz = Math.min(p.Lz_mm * 1e-3, 0.36);
+    const Nx = Math.min(Math.max(96, Math.ceil(Lx / (r0 / 2.2))), 192);
+    const Ny = Math.min(Math.max(96, Math.ceil(Ly / (r0 / 2.2))), 192);
+    const Nz = Math.min(Math.max(96, Math.ceil(Lz / (r0 / 2.2))), 192);
+    const fx = build1DCartFVM(Lx, p.k_perp, p.h_eff, p.h_eff, Nx);
+    const fy = build1DCartFVM(Ly, p.k_para, 15.0, 15.0, Ny);
+    const fz = build1DCartFVM(Lz, p.k_para, 15.0, 15.0, Nz);
+    const mkG = (f, L, N) => {
+      const g = new Float64Array(N); let sg = 0;
+      for (let i = 0; i < N; i++) { g[i] = Math.exp(-0.5 * Math.pow((f.xc[i] - 0.5 * L) / r0, 2)); sg += g[i] * f.dx; }
+      for (let i = 0; i < N; i++) g[i] /= sg;
+      const sv = matVecT(f.V, N, g);
+      const w = new Float64Array(N);
+      for (let i = 0; i < N; i++) w[i] = f.cMid[i] * sv[i];
+      return eval1D(f.evals, w);
+    };
+    const rx = mkG(fx, Lx, Nx), ry = mkG(fy, Ly, Ny), rz = mkG(fz, Lz, Nz);
+    let trap = 0;
+    for (let q = 0; q < nQ; q++) {
+      const v = rx.G[q] * ry.G[q] * rz.G[q] * s[q];
+      trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * v * du;
+    }
+    return (rx.g0 * ry.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
+  } else {
+    const R = p.R_mm * 1e-3, H = Math.min(p.H_mm * 1e-3, 0.36);
+    const Nr = Math.min(Math.max(96, Math.ceil(R / (r0 / 2.5))), 160);
+    const Nz = Math.min(Math.max(96, Math.ceil(H / (r0 / 2.2))), 192);
+    const fr = build1DRadialFVM(R, p.k_perp, p.h_eff, Nr);
+    const fz = build1DCartFVM(H, p.k_para, 15.0, 15.0, Nz);
+    const gr = new Float64Array(Nr), Agr = new Float64Array(Nr);
+    let sgr = 0;
+    for (let i = 0; i < Nr; i++) { gr[i] = Math.exp(-0.5 * Math.pow(fr.rc[i] / r0, 2)); sgr += gr[i] * fr.Avol[i]; }
+    for (let i = 0; i < Nr; i++) Agr[i] = fr.Avol[i] * (gr[i] / sgr);
+    const sr = matVecT(fr.Phi, Nr, Agr);
+    const wr = new Float64Array(Nr);
+    for (let i = 0; i < Nr; i++) wr[i] = fr.Phi[0 * Nr + i] * sr[i];
+    const rr = eval1D(fr.evals, wr);
+
+    const gz = new Float64Array(Nz); let sgz = 0;
+    for (let i = 0; i < Nz; i++) { gz[i] = Math.exp(-0.5 * Math.pow((fz.xc[i] - 0.5 * H) / r0, 2)); sgz += gz[i] * fz.dx; }
+    for (let i = 0; i < Nz; i++) gz[i] /= sgz;
+    const sz = matVecT(fz.V, Nz, gz);
+    const wz = new Float64Array(Nz);
+    for (let i = 0; i < Nz; i++) wz[i] = fz.cMid[i] * sz[i];
+    const rz = eval1D(fz.evals, wz);
+
+    let trap = 0;
+    for (let q = 0; q < nQ; q++) {
+      const v = rr.G[q] * rz.G[q] * s[q];
+      trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * v * du;
+    }
+    return (rr.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
   }
-  return pref * (s0 / (r0 * r0 * r0) + trap);
 }
 
 // Normal inverse CDF (Acklam's rational approximation, accuracy < 1.15e-9)
@@ -999,7 +1059,7 @@ function auditPackJS(p) {
   const zReq = normPPF(1.0 - P_FA) + normPPF(P_D);
   const PminClean = zReq / Math.sqrt(Math.max(infoClean, 1e-30));
   const PminNuis = zReq / Math.sqrt(Math.max(infoNuis, 1e-30));
-  const dThotPerW = computeAnisotropicHotspotRise(p.tau_s, 1.0, p.k_perp, p.k_para, p.rho_cp, r0);
+  const dThotPerW = computeFiniteDomainHotspotRise(p, r0);
   const Pcrit = (p.T2_C - 40.0) / Math.max(dThotPerW, 1e-9);
 
   const alphaPerp = p.k_perp / p.rho_cp;
@@ -1036,28 +1096,28 @@ const PRESETS = {
 };
 
 const REF_22 = [
-  { n:"Sony VTC6A (18650)", Bi:0.265, Fo:1.312, Pi:0.003, ph:"Phase I", lbl:"18650" },
-  { n:"LG M50 (21700)", Bi:0.788, Fo:0.871, Pi:0.009, ph:"Phase I", lbl:"21700" },
-  { n:"Kokam 20Ah Pouch", Bi:0.132, Fo:7.882, Pi:0.003, ph:"Phase I", lbl:"20 Ah pouch" },
-  { n:"EV Pouch 60Ah", Bi:1.333, Fo:3.125, Pi:0.012, ph:"Phase I" },
-  { n:"UPV 35Ah SSB (Air)", Bi:0.061, Fo:3.864, Pi:0.006, ph:"Phase I" },
-  { n:"Kokam 46Ah EV Pouch", Bi:0.882, Fo:4.435, Pi:0.007, ph:"Phase I" },
-  { n:"18650 Na-ion SIB", Bi:0.450, Fo:1.288, Pi:0.002, ph:"Phase I" },
+  { n:"Sony VTC6A (18650)", Bi:0.265, Fo:1.312, Pi:0.013, ph:"Phase I", lbl:"18650" },
+  { n:"LG M50 (21700)", Bi:0.788, Fo:0.871, Pi:0.027, ph:"Phase I", lbl:"21700" },
+  { n:"Kokam 20Ah Pouch", Bi:0.132, Fo:7.882, Pi:0.005, ph:"Phase I", lbl:"20 Ah pouch" },
+  { n:"EV Pouch 60Ah", Bi:1.333, Fo:3.125, Pi:0.014, ph:"Phase I" },
+  { n:"UPV 35Ah SSB (Air)", Bi:0.061, Fo:3.864, Pi:0.007, ph:"Phase I" },
+  { n:"Kokam 46Ah EV Pouch", Bi:0.882, Fo:4.435, Pi:0.008, ph:"Phase I" },
+  { n:"18650 Na-ion SIB", Bi:0.450, Fo:1.288, Pi:0.010, ph:"Phase I" },
   { n:"BYD Blade 138Ah (LFP)", Bi:3.150, Fo:2.244, Pi:0.018, ph:"Phase II", lbl:"Blade 138 Ah" },
-  { n:"UPV 35Ah SSB (Liq.)", Bi:3.667, Fo:3.864, Pi:0.017, ph:"Phase II" },
-  { n:"CALB 58Ah Prismatic", Bi:3.971, Fo:0.608, Pi:0.106, ph:"Phase II" },
-  { n:"SDI 37Ah Prismatic", Bi:3.897, Fo:0.631, Pi:0.095, ph:"Phase II" },
-  { n:"Tesla 4680 (Tabless)", Bi:6.389, Fo:0.196, Pi:0.159, ph:"Phase II", lbl:"4680" },
-  { n:"4680 LFP Liq.", Bi:7.188, Fo:0.193, Pi:0.098, ph:"Phase II" },
+  { n:"UPV 35Ah SSB (Liq.)", Bi:3.667, Fo:3.864, Pi:0.016, ph:"Phase II" },
+  { n:"CALB 58Ah Prismatic", Bi:3.971, Fo:0.608, Pi:0.107, ph:"Phase II" },
+  { n:"SDI 37Ah Prismatic", Bi:3.897, Fo:0.631, Pi:0.099, ph:"Phase II" },
+  { n:"Tesla 4680 (Tabless)", Bi:6.389, Fo:0.196, Pi:0.527, ph:"Phase II", lbl:"4680" },
+  { n:"4680 LFP Liq.", Bi:7.188, Fo:0.193, Pi:0.323, ph:"Phase II" },
   { n:"CATL/EVE 100Ah Prism.", Bi:6.750, Fo:0.337, Pi:0.207, ph:"Phase II" },
-  { n:"eVTOL 40Ah Pouch", Bi:6.588, Fo:2.168, Pi:0.048, ph:"Phase II" },
-  { n:"eVTOL Immersion 50Ah", Bi:18.82, Fo:1.660, Pi:0.144, ph:"Phase II" },
-  { n:"Tesla 4680 (Immersion)", Bi:30.67, Fo:0.196, Pi:0.554, ph:"Phase II", lbl:"4680 imm." },
-  { n:"EVE 280Ah (Air)", Bi:0.666, Fo:0.0866, Pi:3.17, ph:"Phase III", lbl:"280 Ah Air" },
-  { n:"EVE 280Ah (Liquid)", Bi:17.75, Fo:0.0866, Pi:9.37, ph:"Phase III", lbl:"280 Ah Liq.", dy:18 },
-  { n:"Thick 100Ah SSB", Bi:24.55, Fo:0.1304, Pi:4.30, ph:"Phase III", lbl:"100 Ah SSB", dx:-24, dy:4 },
-  { n:"CATL 314Ah BESS", Bi:36.41, Fo:0.0844, Pi:17.53, ph:"Phase III", lbl:"314 Ah" },
-  { n:"Next-Gen 587Ah BESS", Bi:50.67, Fo:0.0453, Pi:402.1, ph:"Phase III", lbl:"587 Ah" }
+  { n:"eVTOL 40Ah Pouch", Bi:6.588, Fo:2.168, Pi:0.044, ph:"Phase II" },
+  { n:"eVTOL Immersion 50Ah", Bi:18.82, Fo:1.660, Pi:0.137, ph:"Phase II" },
+  { n:"Tesla 4680 (Immersion)", Bi:30.67, Fo:0.196, Pi:1.854, ph:"Phase III", lbl:"4680 imm." },
+  { n:"EVE 280Ah (Air)", Bi:0.666, Fo:0.0866, Pi:3.15, ph:"Phase III", lbl:"280 Ah Air" },
+  { n:"EVE 280Ah (Liquid)", Bi:17.75, Fo:0.0866, Pi:9.31, ph:"Phase III", lbl:"280 Ah Liq.", dy:18 },
+  { n:"Thick 100Ah SSB", Bi:24.55, Fo:0.1304, Pi:4.26, ph:"Phase III", lbl:"100 Ah SSB", dx:-24, dy:4 },
+  { n:"CATL 314Ah BESS", Bi:36.41, Fo:0.0844, Pi:17.34, ph:"Phase III", lbl:"314 Ah" },
+  { n:"Next-Gen 587Ah BESS", Bi:50.67, Fo:0.0453, Pi:394.5, ph:"Phase III", lbl:"587 Ah" }
 ];
 
 // ============================================================================

@@ -86,17 +86,47 @@ PRESETS = {
 }
 
 
-def compute_anisotropic_hotspot_rise(t_s, P_f, k_perp, k_para, rho_cp, r0):
-    """Exact 3D anisotropic Green's function peak temperature rise at r=0 for Gaussian radius r0."""
-    a_perp = k_perp / rho_cp
-    a_para = k_para / rho_cp
-    pref = P_f / (rho_cp * (2.0 * np.pi) ** 1.5)
-    u = np.linspace(-8.0, 0.0, 400)
-    s = t_s * np.exp(u)
-    integrand = 1.0 / np.sqrt((r0 ** 2 + 2.0 * a_perp * s) * (r0 ** 2 + 2.0 * a_para * s) ** 2)
-    tail0 = s[0] / (r0 ** 3)
+def compute_finite_domain_hotspot_rise(
+    form, tau_s, k_perp, k_para, rho_cp, h_eff, r0,
+    Lx=0.071, Ly=0.174, Lz=0.207, R=0.023, H=0.080, n_quad=300
+):
+    """
+    Exact finite-domain Robin FVM core hotspot rise [K/W] for a centered 3D Gaussian
+    defect of std r0 using identical geometry and Robin boundary conditions as P_min,
+    evaluated via 1D separable eigenfunction quadrature over s in [0, tau_s].
+    """
+    u = np.linspace(-13.0, 0.0, n_quad)
+    s = tau_s * np.exp(u)
     trap = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
-    return float(pref * (tail0 + trap(integrand * s, u)))
+    if form == "box":
+        Nx = min(max(128, int(np.ceil(Lx / (r0 / 2.5)))), 400)
+        Ny = min(max(128, int(np.ceil(Ly / (r0 / 2.5)))), 800)
+        Nz = min(max(128, int(np.ceil(Lz / (r0 / 2.5)))), 400)
+        ex, Vx, xc, dx, _, cx = build_1d_cart_fvm(Lx, k_perp, h_eff, h_eff, Nx)
+        ey, Vy, yc, dy, _, cy = build_1d_cart_fvm(Ly, k_para, 15.0, 15.0, Ny)
+        ez, Vz, zc, dz, _, cz = build_1d_cart_fvm(Lz, k_para, 15.0, 15.0, Nz)
+        gx = np.exp(-0.5 * ((xc - 0.5 * Lx) / r0) ** 2); gx /= (np.sum(gx) * dx)
+        gy = np.exp(-0.5 * ((yc - 0.5 * Ly) / r0) ** 2); gy /= (np.sum(gy) * dy)
+        gz = np.exp(-0.5 * ((zc - 0.5 * Lz) / r0) ** 2); gz /= (np.sum(gz) * dz)
+        wx = cx * (Vx.T @ gx); wy = cy * (Vy.T @ gy); wz = cz * (Vz.T @ gz)
+        Gx = np.exp(-np.outer(ex / rho_cp, s)).T @ wx
+        Gy = np.exp(-np.outer(ey / rho_cp, s)).T @ wy
+        Gz = np.exp(-np.outer(ez / rho_cp, s)).T @ wz
+        G0 = float(np.sum(wx) * np.sum(wy) * np.sum(wz))
+        return float((G0 * s[0] + trap(Gx * Gy * Gz * s, u)) / rho_cp)
+    else:
+        Nr = min(max(128, int(np.ceil(R / (r0 / 3.0)))), 256)
+        Nz = min(max(128, int(np.ceil(H / (r0 / 2.5)))), 400)
+        er, Phir, rc, Avol, _ = build_1d_radial_fvm(R, k_perp, h_eff, Nr)
+        ez, Vz, zc, dz, _, cz = build_1d_cart_fvm(H, k_para, 15.0, 15.0, Nz)
+        gr = np.exp(-0.5 * (rc / r0) ** 2); gr /= np.sum(gr * Avol)
+        gz = np.exp(-0.5 * ((zc - 0.5 * H) / r0) ** 2); gz /= (np.sum(gz) * dz)
+        wr = Phir[0, :] * (Phir.T @ (Avol * gr))
+        wz = cz * (Vz.T @ gz)
+        Gr = np.exp(-np.outer(er / rho_cp, s)).T @ wr
+        Gz = np.exp(-np.outer(ez / rho_cp, s)).T @ wz
+        G0 = float(np.sum(wr) * np.sum(wz))
+        return float((G0 * s[0] + trap(Gr * Gz * s, u)) / rho_cp)
 
 
 def build_1d_cart_fvm(L, k, h0, hL, N):
@@ -222,7 +252,10 @@ def audit_pack(
     Pmin_clean = z_req / np.sqrt(max(info_clean, 1e-30))
     Pmin_nuis = z_req / np.sqrt(max(info_nuis, 1e-30))
 
-    dT_hot_per_W = compute_anisotropic_hotspot_rise(tau_s, 1.0, k_perp, k_para, rho_cp, r0=r0)
+    dT_hot_per_W = compute_finite_domain_hotspot_rise(
+        form, tau_s, k_perp, k_para, rho_cp, h_eff, r0=r0,
+        Lx=Lx_mm * 1e-3, Ly=Ly_mm * 1e-3, Lz=Lz_mm * 1e-3, R=R_mm * 1e-3, H=H_mm * 1e-3
+    )
     P_crit = (T2_C - T_op_C) / max(dT_hot_per_W, 1e-9)
 
     alpha_perp = k_perp / rho_cp
