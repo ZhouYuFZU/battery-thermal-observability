@@ -1583,7 +1583,7 @@ function buildPhaseMapSVGContent(res, params, opts) {
   const tP3 = LANG === "zh" ? "Phase III：壳表致盲区" : "Phase III: Surface-blind";
   out += `<text x="${ml + 9}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#065f46">${tP1}</text>`;
   out += `<text x="${xBi2 + 12}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#92400e">${tP2}</text>`;
-  out += `<text x="${ml + 9}" y="${yFo015 + 18}" font-size="11.5" font-weight="700" fill="#991b1b">${tP3} (&Pi;<tspan baseline-shift="sub" font-size="72%">fault</tspan> &ge; 1)</text>`;
+  out += `<text x="${ml + 9}" y="${yFo015 + 18}" font-size="11.5" font-weight="700" fill="#991b1b">${tP3} (Π<tspan baseline-shift="sub" font-size="72%">fault</tspan> ≥ 1)</text>`;
 
   // Right tau_D axis synchronized with current warning horizon tau
   const tauMin = params.tau_s / 60.0;
@@ -1595,11 +1595,11 @@ function buildPhaseMapSVGContent(res, params, opts) {
     out += `<text x="${ml + pw + 9}" y="${gy + 4}" font-size="10.5" fill="#475569" font-family="ui-monospace,Menlo,Consolas,monospace">${lbl}</text>`;
   }
 
-  // Frame & Axis titles (ZERO underscores!)
+  // Frame & Axis titles (ZERO underscores, strict XML safe!)
   out += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#94a3b8" stroke-width="1.1"/>`;
-  out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi" : "Cooling intensity: Biot number Bi"}<tspan baseline-shift="sub" font-size="74%">&perp;</tspan></text>`;
-  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "热扩散速度 Fo" : "Diffusion speed Fo"}<tspan baseline-shift="sub" font-size="74%">&tau;</tspan> (&tau; = ${params.tau_s} s)</text>`;
-  out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#475569">${LANG === "zh" ? "热量穿壳时间 &tau;" : "Heat crossing time &tau;"}<tspan baseline-shift="sub" font-size="74%">D</tspan></text>`;
+  out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi" : "Cooling intensity: Biot number Bi"}<tspan baseline-shift="sub" font-size="74%">⊥</tspan></text>`;
+  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "热扩散速度 Fo" : "Diffusion speed Fo"}<tspan baseline-shift="sub" font-size="74%">τ</tspan> (τ = ${params.tau_s} s)</text>`;
+  out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#475569">${LANG === "zh" ? "热量穿壳时间 τ" : "Heat crossing time τ"}<tspan baseline-shift="sub" font-size="74%">D</tspan></text>`;
 
   // 22 reference cells
   REF_22.forEach((c, idx) => {
@@ -1671,7 +1671,7 @@ function buildPhaseMapSVGContent(res, params, opts) {
     py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
   }
   out += `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="6" fill="#0f172a" fill-opacity="0.92" stroke="${starCol}" stroke-width="1.2"/>`;
-  out += `<text x="${px + pillW / 2}" y="${py + 15}" text-anchor="middle" font-size="10.4" font-weight="700" fill="#f8fafc" font-family="ui-monospace,Menlo,Consolas,monospace">&Pi; = ${piTxt} &middot; P<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${pmTxt} W</text>`;
+  out += `<text x="${px + pillW / 2}" y="${py + 15}" text-anchor="middle" font-size="10.4" font-weight="700" fill="#f8fafc" font-family="ui-monospace,Menlo,Consolas,monospace">Π = ${piTxt} · P<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${pmTxt} W</text>`;
   return out;
 }
 
@@ -2062,7 +2062,7 @@ function buildAuditCardSVG() {
     <!-- Rule 1 -->
     <rect x="920" y="${rulesY0 + 42}" width="22" height="22" rx="6" fill="#0f172a"/>
     <text x="931" y="${rulesY0 + 58}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" font-family="${fontSans}">1</text>
-    <text x="952" y="${rulesY0 + 58}" font-size="13.5" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "测温点布设与对称消偏" : "Thermistor Placement & Symmetry"}</text>
+    <text x="952" y="${rulesY0 + 58}" font-size="13.5" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "测温点布设与对称消偏" : "Thermistor Placement &amp; Symmetry"}</text>
     ${renderLines(r1Lines, 952, rulesY0 + 78, 19, 12.6, "#475569")}
 
     <!-- Rule 2 -->
@@ -2105,26 +2105,60 @@ function printAuditCard() {
   window.print();
 }
 
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
 function downloadAuditCardPNG() {
   const svgStr = buildAuditCardSVG();
-  const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
+  const fnameBase = `Battery_Observability_Audit_${(LAST_PARAMS.preset || "custom")}_${LANG}`;
+  const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const svgUrl = URL.createObjectURL(svgBlob);
   const img = new Image();
   img.onload = () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 3200; canvas.height = 1800; // 2x Retina 16:9
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, 3200, 1800);
-    ctx.drawImage(img, 0, 0, 3200, 1800);
-    URL.revokeObjectURL(url);
-    const a = document.createElement("a");
-    a.download = `Battery_Observability_Audit_${(LAST_PARAMS.preset || "custom")}_${LANG}.png`;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-    flashBtn("btnDownloadPng", LANG === "zh" ? "已导出 3200×1800 PNG ✓" : "Exported 3200×1800 PNG ✓");
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 3200; canvas.height = 1800; // 2x Retina 16:9
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 3200, 1800);
+      ctx.drawImage(img, 0, 0, 3200, 1800);
+      URL.revokeObjectURL(svgUrl);
+      if (canvas.toBlob) {
+        canvas.toBlob(pngBlob => {
+          if (pngBlob) {
+            triggerBlobDownload(pngBlob, fnameBase + ".png");
+            flashBtn("btnDownloadPng", LANG === "zh" ? "已导出 3200×1800 PNG ✓" : "Exported 3200×1800 PNG ✓");
+          } else {
+            triggerBlobDownload(svgBlob, fnameBase + ".svg");
+          }
+        }, "image/png");
+      } else {
+        const a = document.createElement("a");
+        a.download = fnameBase + ".png";
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        flashBtn("btnDownloadPng", LANG === "zh" ? "已导出 3200×1800 PNG ✓" : "Exported 3200×1800 PNG ✓");
+      }
+    } catch (err) {
+      URL.revokeObjectURL(svgUrl);
+      triggerBlobDownload(svgBlob, fnameBase + ".svg");
+      flashBtn("btnDownloadPng", LANG === "zh" ? "已导出矢量 SVG ✓" : "Exported SVG ✓");
+    }
   };
-  img.src = url;
+  img.onerror = () => {
+    URL.revokeObjectURL(svgUrl);
+    triggerBlobDownload(svgBlob, fnameBase + ".svg");
+    flashBtn("btnDownloadPng", LANG === "zh" ? "已导出矢量 SVG ✓" : "Exported SVG ✓");
+  };
+  img.src = svgUrl;
 }
 
 // Initialize from URL query string or default 280 Ah Liquid
