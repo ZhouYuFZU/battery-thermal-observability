@@ -3,427 +3,372 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Battery Thermal Observability Auditor — 1-Second (Bi, Fo, Π) Pack Screen</title>
+<title>Battery Thermal Observability Auditor — 3D Physical Limits Screen</title>
 <style>
   :root {
-    --bg: #f5f7fb;
+    --bg: #f8fafc;
     --card: #ffffff;
-    --border: #e5e9f0;
+    --subtle-bg: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
     --ink: #0f172a;
     --muted: #475569;
     --subtle: #64748b;
-    --p1: #059669;
+    /* Joule 4-color semantic system */
+    --p1: #0f8b6d;
     --p1-bg: #ecfdf5;
-    --p2: #d97706;
+    --p1-bd: #a7f3d0;
+    --p2: #d9822b;
     --p2-bg: #fffbeb;
-    --p3: #dc2626;
+    --p2-bd: #fde68a;
+    --p3: #c84b31;
     --p3-bg: #fef2f2;
-    --blue: #2563eb;
-    --radius: 14px;
-    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 6px 18px rgba(15,23,42,0.035);
+    --p3-bd: #fecaca;
+    --accent: #0f172a;
+    --accent-blue: #1d4ed8;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
   }
+
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Topbar: 56px clean engineering header */
   .topbar {
-    background: rgba(255,255,255,0.92);
+    position: sticky; top: 0; z-index: 40;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(10px);
-    color: var(--ink);
-    padding: 14px 24px;
     border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex; align-items: center;
   }
   .topbar-inner {
-    max-width: 1340px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    width: 100%; max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    color: #fff; font-weight: 800; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    letter-spacing: -0.02em;
   }
   .brand h1 {
-    margin: 0;
-    font-size: 1.16rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink);
+    margin: 0; font-size: 0.98rem; font-weight: 750; letter-spacing: -0.02em;
+    color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 0.8rem;
-    color: var(--subtle);
+  .solver-badge {
+    font-size: 0.7rem; font-weight: 650; color: var(--muted);
+    background: #f1f5f9; border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
   }
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn-pill {
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .lang-seg {
+    display: inline-flex; background: #f1f5f9; padding: 2px; border-radius: 8px;
     border: 1px solid var(--border);
-    background: #fff;
-    color: var(--muted);
-    padding: 5px 11px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.15s;
   }
-  .btn-pill:hover { border-color: #cbd5e1; color: var(--ink); background: #f8fafc; }
-  .btn-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 650;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .lang-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+  .btn-ghost {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.77rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--border-strong); background: #f8fafc; }
+  .btn-primary {
+    border: 1px solid #0f172a; background: #0f172a; color: #fff;
+    padding: 6px 13px; border-radius: 8px; font-size: 0.77rem; font-weight: 650;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
 
-  .container {
-    max-width: 1340px;
-    margin: 16px auto 40px;
-    padding: 0 20px;
+  /* Workspace Grid */
+  .workspace {
+    max-width: 1400px; margin: 16px auto 36px; padding: 0 20px;
+    display: grid; grid-template-columns: 336px minmax(0, 1fr); gap: 18px; align-items: start;
   }
+  @media (max-width: 1020px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .solver-badge { display: none; }
+  }
+  aside, main { min-width: 0; }
 
-  /* Presets bar */
-  .presets-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 11px 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px;
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
   }
-  .presets-label {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-right: 4px;
-  }
-  .preset-btn {
-    border: 1px solid var(--border);
-    background: #f8fafc;
-    color: var(--muted);
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.79rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.14s;
-  }
-  .preset-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
-  .preset-btn.selected { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 2px 6px rgba(37,99,235,0.25); }
+  .left-panel { padding: 16px; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
+  @media (max-width: 1020px) { .left-panel { position: static; max-height: none; } }
 
-  /* Main 2-column grid */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 356px minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9;
   }
-  main, aside, .card { min-width: 0; }
-  @media (max-width: 980px) {
-    .main-grid { grid-template-columns: minmax(0, 1fr); }
-  }
+  .panel-head h2 { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .panel-meta { font-size: 0.71rem; color: var(--subtle); font-family: var(--mono); }
 
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px;
   }
-  .card-title {
-    font-size: 0.92rem;
-    font-weight: 700;
-    margin: 0 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--ink);
+  .preset-select {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: #fff; color: var(--ink);
+    font-family: var(--sans); font-size: 0.81rem; font-weight: 600; cursor: pointer;
   }
-  .section-sep {
-    font-size: 0.73rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--subtle);
-    margin: 15px 0 9px;
-    padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .section-sep:first-of-type { margin-top: 4px; padding-top: 0; border-top: none; }
+  .preset-select:focus { outline: none; border-color: var(--ink); }
 
-  .seg-control {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: #f1f5f9;
-    padding: 3px;
-    border-radius: 9px;
-    margin-bottom: 10px;
+  .seg-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+    background: #f1f5f9; padding: 3px; border-radius: 8px; margin-top: 8px;
   }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    padding: 6px 8px;
-    border-radius: 7px;
-    font-size: 0.79rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.14s;
+  .seg-2 button {
+    border: none; background: transparent; padding: 5px 8px; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 600; color: var(--muted); cursor: pointer;
   }
-  .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+  .seg-2 button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
 
-  .ctrl {
-    margin-bottom: 10px;
-  }
-  .ctrl-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.81rem;
-    margin-bottom: 4px;
-  }
-  .ctrl-head label { color: var(--muted); font-weight: 500; }
-  .ctrl-num {
-    width: 76px;
-    padding: 3px 7px;
-    border: 1px solid #dbe2ec;
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.79rem;
+  .num-input {
+    width: 78px; padding: 3px 7px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: #fcfdff; color: var(--ink);
+    font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.78rem;
     text-align: right;
-    color: var(--ink);
-    background: #fcfdff;
   }
-  .ctrl-num:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .num-input:focus { outline: none; border-color: var(--ink); }
+
   input[type="range"] {
-    width: 100%;
-    accent-color: var(--blue);
-    height: 4px;
-    cursor: pointer;
+    width: 100%; height: 4px; accent-color: var(--ink); cursor: pointer; margin: 4px 0 2px;
   }
-  .chem-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 10px;
+  .range-ticks {
+    display: flex; justify-content: space-between; font-size: 0.67rem;
+    color: var(--subtle); font-family: var(--mono); margin-top: 1px;
   }
+
+  .chem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .chem-chip {
-    border: 1px solid var(--border);
-    background: #f8fafc;
-    padding: 4px 8px;
-    border-radius: 7px;
-    font-size: 0.73rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
+    border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+    padding: 6px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
     transition: all 0.12s;
   }
-  .chem-chip:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+  .chem-chip:hover { border-color: var(--border-strong); color: var(--ink); background: #fff; }
+  .chem-chip.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .chem-chip .t2-tag { font-family: var(--mono); font-size: 0.69rem; opacity: 0.8; }
 
-  /* Sticky Live HUD on right dashboard */
-  .sticky-hud {
-    position: sticky;
-    top: 10px;
-    z-index: 15;
-    background: rgba(245, 247, 251, 0.92);
-    backdrop-filter: blur(10px);
-    padding: 2px 0 12px;
-    margin-bottom: 4px;
+  /* Collapsible Advanced Drawer */
+  details.adv-drawer {
+    margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;
   }
-  .verdict-banner {
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border: 1.5px solid transparent;
-    box-shadow: var(--shadow);
+  details.adv-drawer summary {
+    list-style: none; cursor: pointer; font-size: 0.78rem; font-weight: 700;
+    color: var(--ink); display: flex; align-items: center; justify-content: space-between;
+    user-select: none; padding: 2px 0;
   }
-  .verdict-p1 { background: var(--p1-bg); border-color: #a7f3d0; }
-  .verdict-p2 { background: var(--p2-bg); border-color: #fde68a; }
-  .verdict-p3 { background: var(--p3-bg); border-color: #fecaca; }
+  details.adv-drawer summary::-webkit-details-marker { display: none; }
+  details.adv-drawer summary .chev { transition: transform 0.16s; color: var(--subtle); }
+  details.adv-drawer[open] summary .chev { transform: rotate(90deg); }
+  .adv-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .adv-subhead {
+    font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--subtle); margin: 4px 0 0; padding-top: 8px; border-top: 1px solid #f1f5f9;
+  }
+  .adv-subhead:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .stack-summary {
+    font-size: 0.73rem; color: var(--muted); background: #f8fafc; border: 1px solid var(--border);
+    padding: 6px 9px; border-radius: 7px; font-variant-numeric: tabular-nums;
+  }
+  .check-row {
+    display: flex; align-items: center; gap: 8px; font-size: 0.77rem; color: var(--muted);
+    cursor: pointer; padding-top: 4px;
+  }
+  .check-row input { accent-color: var(--ink); width: 15px; height: 15px; cursor: pointer; }
 
-  .verdict-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.12rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-  }
-  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-  .verdict-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-  .runtime-tag {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
-    color: var(--subtle);
-    background: rgba(255,255,255,0.85);
-    padding: 4px 9px;
-    border-radius: 7px;
-    border: 1px solid rgba(15,23,42,0.08);
-  }
-  .margin-wrap {
-    width: 100%;
-    margin-top: 4px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(15,23,42,0.06);
-  }
-  .margin-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-  .margin-track {
-    height: 7px;
-    background: rgba(15,23,42,0.08);
-    border-radius: 999px;
-    overflow: hidden;
-    position: relative;
-  }
-  .margin-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.18s ease, background 0.18s ease;
-  }
+  /* Right Core Canvas */
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
 
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+  /* Single-row Verdict Strip */
+  .verdict-strip {
+    padding: 13px 16px; border-radius: var(--radius);
+    border: 1.5px solid var(--border); background: #fff; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  @media (max-width: 720px) {
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .verdict-strip.p1 { background: var(--p1-bg); border-color: var(--p1-bd); }
+  .verdict-strip.p2 { background: var(--p2-bg); border-color: var(--p2-bd); }
+  .verdict-strip.p3 { background: var(--p3-bg); border-color: var(--p3-bd); }
+  .verdict-main { min-width: 0; flex: 1 1 300px; }
+  .verdict-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .phase-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.86rem; font-weight: 800; letter-spacing: -0.01em; color: var(--ink);
   }
-  .kpi {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 13px;
-    box-shadow: var(--shadow);
+  .phase-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .verdict-sentence { font-size: 0.79rem; color: var(--muted); margin-top: 3px; }
+  .verdict-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pi-hero {
+    text-align: right; padding-right: 10px; border-right: 1px solid rgba(15,23,42,0.1);
   }
-  .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.03em; }
-  .kpi-val {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 1.24rem;
-    font-weight: 800;
-    margin: 3px 0 1px;
-    color: var(--ink);
+  .pi-hero-lbl { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; color: var(--subtle); }
+  .pi-hero-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.38rem; font-weight: 800; line-height: 1.1; }
+  .quick-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-sm {
+    border: 1px solid rgba(15,23,42,0.16); background: rgba(255,255,255,0.88); color: var(--ink);
+    padding: 5px 10px; border-radius: 7px; font-size: 0.74rem; font-weight: 650;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
   }
-  .kpi-sub { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .btn-sm:hover { background: #fff; border-color: var(--ink); }
+  .btn-sm.pinned { background: #0f172a; color: #fff; border-color: #0f172a; }
 
-  /* Interactive SVG phase map */
-  .map-wrap { position: relative; width: 100%; }
+  /* A -> B Delta Strip */
+  .ab-strip {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 9px 14px; border-radius: 10px; background: #0f172a; color: #f8fafc;
+    font-size: 0.77rem; font-variant-numeric: tabular-nums;
+  }
+  .ab-strip.show { display: flex; }
+  .ab-metrics { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .ab-tag { background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 5px; font-family: var(--mono); font-size: 0.73rem; }
+
+  /* Hero Phase Map Card */
+  .map-card { padding: 14px 16px 12px; }
+  .map-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .map-head h3 { margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+  .map-legend {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 0.73rem; color: var(--muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-sw { width: 9px; height: 9px; display: inline-block; }
+  .leg-sw.c { border-radius: 50%; background: var(--p1); border: 1px solid #0f172a; }
+  .leg-sw.s { background: var(--p2); border: 1px solid #0f172a; }
+  .leg-sw.d { background: var(--p3); border: 1px solid #0f172a; transform: rotate(45deg); width: 8px; height: 8px; }
+  .map-stage { position: relative; width: 100%; }
   #phaseMapSvg { width: 100%; height: auto; display: block; user-select: none; }
-  .tooltip {
-    position: absolute;
-    pointer-events: none;
-    background: rgba(15, 23, 42, 0.94);
-    color: #f8fafc;
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 0.76rem;
-    line-height: 1.4;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-    opacity: 0;
-    transition: opacity 0.12s;
-    z-index: 20;
-    max-width: 240px;
+  .map-tooltip {
+    position: absolute; pointer-events: none; z-index: 25;
+    background: rgba(15, 23, 42, 0.95); color: #f8fafc;
+    padding: 8px 11px; border-radius: 8px; font-size: 0.74rem; line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(15,23,42,0.24); opacity: 0; transition: opacity 0.1s;
+    max-width: 245px; font-variant-numeric: tabular-nums;
   }
 
-  .rx-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 14px;
-  }
-  @media (max-width: 780px) {
-    .rx-list { grid-template-columns: 1fr; }
-  }
-  .rx-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 11px 13px;
-  }
-  .rx-box h4 { margin: 0 0 5px; font-size: 0.81rem; color: var(--ink); }
-  .rx-box p { margin: 0; font-size: 0.79rem; color: var(--muted); }
-
-  .export-bar {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
-  }
-  .cli-preview {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.73rem;
-    background: #0f172a;
-    color: #e2e8f0;
-    padding: 7px 10px;
-    border-radius: 7px;
+  /* Bottom Tabs */
+  .tabs-card { overflow: hidden; }
+  .tab-bar {
+    display: flex; border-bottom: 1px solid var(--border); background: #f8fafc; padding: 0 12px; gap: 4px;
     overflow-x: auto;
-    flex: 1;
-    min-width: 240px;
-    white-space: nowrap;
   }
-  .btn-action {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    color: var(--ink);
-    padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
+  .tab-btn {
+    border: none; background: transparent; padding: 11px 14px;
+    font-size: 0.8rem; font-weight: 650; color: var(--muted);
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    white-space: nowrap; transition: all 0.14s;
   }
-  .btn-action:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab-pane { display: none; padding: 16px; }
+  .tab-pane.active { display: block; }
 
-  .footer-laws {
-    margin-top: 18px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    font-size: 0.8rem;
-    color: var(--muted);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
+  /* Tab 1: 2x2 Scorecard */
+  .score-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 680px) { .score-grid { grid-template-columns: 1fr; } }
+  .score-card {
+    background: var(--subtle-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
   }
-  .law-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    background: #f1f5f9;
-    padding: 3px 8px;
-    border-radius: 5px;
-    color: var(--ink);
-    font-size: 0.76rem;
+  .score-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .score-lbl { font-size: 0.75rem; font-weight: 700; color: var(--subtle); letter-spacing: 0.01em; }
+  .score-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .score-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.32rem; font-weight: 800; margin: 5px 0 3px; color: var(--ink); }
+  .score-sub { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .margin-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; position: relative; }
+  .margin-fill { height: 100%; border-radius: 999px; transition: width 0.18s ease; }
+
+  /* Tab 2: 3 BMS Rules */
+  .rules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .rules-grid { grid-template-columns: 1fr; } }
+  .rule-card {
+    background: var(--subtle-bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px;
+  }
+  .rule-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: #fff;
+    font-size: 0.7rem; font-weight: 800; margin-right: 6px;
+  }
+  .rule-card h4 { margin: 0 0 6px; font-size: 0.82rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; }
+  .rule-card p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* Tab 3: Reproduce & Laws */
+  .cli-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .cli-box {
+    flex: 1 1 320px; font-family: var(--mono); font-size: 0.73rem;
+    background: #0f172a; color: #e2e8f0; padding: 9px 12px; border-radius: 8px;
+    overflow-x: auto; white-space: nowrap;
+  }
+  .laws-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .laws-grid { grid-template-columns: 1fr; } }
+  .law-card {
+    background: var(--subtle-bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+  }
+  .law-title { font-size: 0.73rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .law-eq { font-family: var(--mono); font-size: 0.76rem; color: var(--ink); background: #fff; border: 1px solid var(--border); padding: 5px 8px; border-radius: 6px; display: inline-block; margin-bottom: 4px; }
+  .law-note { font-size: 0.73rem; color: var(--muted); }
+
+  /* Modals (Cite & 16:9 Audit Card Preview) */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 14px; border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); max-width: 680px; width: 100%;
+    max-height: 92vh; overflow-y: auto; padding: 20px;
+  }
+  .modal-box.wide { max-width: 1040px; }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .modal-head h3 { margin: 0; font-size: 0.98rem; font-weight: 750; color: var(--ink); }
+  .modal-close {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 16px;
+  }
+  .modal-close:hover { color: var(--ink); border-color: var(--border-strong); }
+  .code-pre {
+    background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: 0.75rem;
+    padding: 12px 14px; border-radius: 9px; overflow-x: auto; white-space: pre-wrap; margin: 8px 0 12px;
+  }
+  .card-preview-wrap {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+  }
+  .card-preview-wrap svg { width: 100%; height: auto; display: block; }
+  .modal-actions {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 14px;
+  }
+
+  /* Print-only 1-page A4 Landscape Audit Card */
+  #printAuditSheet { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 6mm; }
+    body > *:not(#printAuditSheet) { display: none !important; }
+    #printAuditSheet { display: block !important; width: 100%; }
+    #printAuditSheet svg { width: 100%; height: auto; display: block; }
   }
 </style>
 </head>
@@ -432,230 +377,344 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
+      <div class="brand-mark">Bi</div>
       <h1 data-i18n="title">Battery Thermal Observability Auditor</h1>
-      <p data-i18n="subtitle">1-Second 3D Physical Limits Screen — Companion Tool to "Physical limits of thermal sensing in large-format batteries"</p>
+      <span class="solver-badge" id="solverBadge">3D FVM · Instant</span>
     </div>
     <div class="top-actions">
-      <button class="btn-pill active" id="btnEn" onclick="setLang('en')">EN</button>
-      <button class="btn-pill" id="btnZh" onclick="setLang('zh')">中文</button>
-      <a class="btn-pill" href="audit_battery_pack.py" download>CLI (.py)</a>
+      <div class="lang-seg">
+        <button class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btnZh" onclick="setLang('zh')">中文</button>
+      </div>
+      <button class="btn-ghost" onclick="openCiteModal()" data-i18n="btnCite">Cite</button>
+      <a class="btn-ghost" href="https://github.com/ZhouYuFZU/battery-thermal-observability" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn-primary" onclick="openCardModal()" data-i18n="btnExportCard">Export Audit Card</button>
     </div>
   </div>
 </header>
 
-<div class="container">
-  <!-- Presets -->
-  <div class="presets-card">
-    <span class="presets-label" data-i18n="presets">Presets:</span>
-    <button class="preset-btn" data-preset="21700">LG M50 21700</button>
-    <button class="preset-btn" data-preset="blade138">BYD Blade 138 Ah</button>
-    <button class="preset-btn" data-preset="4680">Tesla 4680</button>
-    <button class="preset-btn" data-preset="4680-immersion">4680 Immersion</button>
-    <button class="preset-btn" data-preset="280ah-air">280 Ah Air</button>
-    <button class="preset-btn selected" data-preset="280ah-liquid">280 Ah Liquid</button>
-    <button class="preset-btn" data-preset="314ah">CATL 314 Ah</button>
-    <button class="preset-btn" data-preset="587ah">Next-Gen 587 Ah</button>
-    <button class="preset-btn" data-preset="100ah-ssb">100 Ah SSB</button>
-  </div>
+<div class="workspace">
+  <!-- LEFT CONTROL PANEL (Progressive Disclosure) -->
+  <aside class="panel left-panel">
+    <div class="panel-head">
+      <h2 data-i18n="paramsTitle">Cell &amp; Cooling Setup</h2>
+      <span class="panel-meta" id="solveTimeMeta">64&sup3; FVM</span>
+    </div>
 
-  <div class="main-grid">
-    <!-- LEFT: Controls -->
-    <aside class="card">
-      <div class="card-title">
-        <span data-i18n="paramsTitle">Cell &amp; Cooling Parameters</span>
-        <span style="font-size:0.74rem;color:var(--subtle);font-weight:500;">64&sup3; / 64&times;64 FVM</span>
+    <!-- 1. Grouped Preset Selector -->
+    <div class="field-group">
+      <div class="field-label"><span data-i18n="lblPreset">Commercial &amp; Next-Gen Preset</span></div>
+      <select id="presetSelect" class="preset-select" onchange="applyPreset(this.value)">
+        <optgroup label="Grid Thick &amp; Solid-State (Phase III)">
+          <option value="280ah-liquid" selected>EVE LF280K 280 Ah — Liquid</option>
+          <option value="280ah-air">EVE LF280K 280 Ah — Air</option>
+          <option value="314ah">CATL 314 Ah BESS — Liquid</option>
+          <option value="587ah">Next-Gen 587 Ah BESS — Liquid</option>
+          <option value="100ah-ssb">Thick 100 Ah Solid-State — Liquid</option>
+        </optgroup>
+        <optgroup label="Cylindrical (18650 / 21700 / 4680)">
+          <option value="21700">LG M50 21700 — Air</option>
+          <option value="4680">Tesla 4680 Tabless — Liquid</option>
+          <option value="4680-immersion">Tesla 4680 — Immersion</option>
+        </optgroup>
+        <optgroup label="EV Pouch &amp; Thin Blade">
+          <option value="blade138">BYD Blade 138 Ah (13.5 mm) — Liquid</option>
+        </optgroup>
+      </select>
+      <div class="seg-2">
+        <button id="formBox" class="active" onclick="setForm('box')" data-i18n="formBox">Prismatic / Pouch</button>
+        <button id="formCyl" onclick="setForm('cyl')" data-i18n="formCyl">Cylindrical</button>
+      </div>
+    </div>
+
+    <!-- 2. Primary Thickness / Diameter -->
+    <div class="field-group" id="boxThickGroup">
+      <div class="field-label">
+        <label for="numLx" data-i18n="lblThick">Cell Thickness L<sub>x</sub> (mm)</label>
+        <input class="num-input" type="number" id="numLx" min="4" max="140" step="0.5" value="71">
+      </div>
+      <input type="range" id="rngLx" min="6" max="120" step="0.5" value="71">
+      <div class="range-ticks"><span>6</span><span>13.5 Blade</span><span>71 (280Ah)</span><span>120</span></div>
+    </div>
+
+    <div class="field-group" id="cylDiamGroup" style="display:none;">
+      <div class="field-label">
+        <label for="numD" data-i18n="lblDiam">Cylinder Diameter D (mm)</label>
+        <input class="num-input" type="number" id="numD" min="10" max="80" step="0.5" value="46">
+      </div>
+      <input type="range" id="rngD" min="14" max="70" step="0.5" value="46">
+      <div class="range-ticks"><span>18</span><span>21</span><span>46 (4680)</span><span>70</span></div>
+    </div>
+
+    <!-- 3. Log-Scale Cooling Intensity h_eff -->
+    <div class="field-group">
+      <div class="field-label">
+        <label for="numHeff" data-i18n="lblHeff">Effective Cooling h<sub>eff</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)</label>
+        <input class="num-input" type="number" id="numHeff" min="5" max="3000" step="5" value="400">
+      </div>
+      <input type="range" id="rngHeffLog" min="1.0" max="3.39794" step="0.005" value="2.60206">
+      <div class="range-ticks"><span>10 Air</span><span>100</span><span>400 Liq</span><span>2500 Imm</span></div>
+    </div>
+
+    <!-- 4. Chemistry Chips -->
+    <div class="field-group" style="margin-bottom:4px;">
+      <div class="field-label">
+        <span data-i18n="lblChem">Chemistry ARC Trigger T<sub>2</sub></span>
+        <span class="num" id="chemT2Readout" style="font-size:0.74rem;color:var(--ink);">198.4 &deg;C</span>
+      </div>
+      <div class="chem-grid">
+        <button class="chem-chip active" data-chem="LFP" onclick="selectChem('LFP', 198.4)"><span>LFP</span><span class="t2-tag">198 &deg;C</span></button>
+        <button class="chem-chip" data-chem="NMC" onclick="selectChem('NMC', 138.8)"><span>NMC</span><span class="t2-tag">139 &deg;C</span></button>
+        <button class="chem-chip" data-chem="NMC811" onclick="selectChem('NMC811', 126.3)"><span>NMC811</span><span class="t2-tag">126 &deg;C</span></button>
+        <button class="chem-chip" data-chem="Na-ion" onclick="selectChem('Na-ion', 186.5)"><span>Na-ion</span><span class="t2-tag">187 &deg;C</span></button>
+        <button class="chem-chip" data-chem="SSB" onclick="selectChem('SSB', 138.8)" style="grid-column: span 2;"><span>Solid-State (SSB)</span><span class="t2-tag">139 &deg;C</span></button>
+      </div>
+    </div>
+
+    <!-- Collapsible Advanced Drawer (Closed by Default) -->
+    <details class="adv-drawer" id="advDrawer">
+      <summary>
+        <span data-i18n="advTitle">Advanced thermal properties &amp; cooling stack</span>
+        <span class="chev">&#9656;</span>
+      </summary>
+      <div class="adv-body">
+        <div class="adv-subhead" data-i18n="advGeom">Footprint &amp; Height</div>
+        <div id="boxFootprint">
+          <div class="field-label"><label for="numLy" data-i18n="lblLy">Width L<sub>y</sub> (mm)</label><input class="num-input" type="number" id="numLy" min="40" max="1000" step="1" value="173"></div>
+          <div class="field-label" style="margin-top:6px;"><label for="numLz" data-i18n="lblLz">Height L<sub>z</sub> (mm)</label><input class="num-input" type="number" id="numLz" min="40" max="400" step="1" value="207"></div>
+        </div>
+        <div id="cylHeight" style="display:none;">
+          <div class="field-label"><label for="numH" data-i18n="lblH">Cylinder Height H (mm)</label><input class="num-input" type="number" id="numH" min="30" max="160" step="1" value="80"></div>
+        </div>
+
+        <div class="adv-subhead" data-i18n="advStack">Cooling Stack Calculator</div>
+        <div class="seg-2" style="margin-top:0;">
+          <button id="coolDirect" class="active" onclick="setCoolMode('direct')" data-i18n="coolDirect">Direct h<sub>eff</sub></button>
+          <button id="coolStack" onclick="setCoolMode('stack')" data-i18n="coolStack">Coolant + TIM + Contact</button>
+        </div>
+        <div id="coolStackInputs" style="display:none;">
+          <div class="field-label"><label for="numHcool" data-i18n="lblHcool">Coolant h<sub>cool</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numHcool" min="10" max="4000" step="10" value="800"></div>
+          <div class="field-label" style="margin-top:6px;"><label for="numTtim" data-i18n="lblTtim">TIM thickness t<sub>TIM</sub> (mm)</label><input class="num-input" type="number" id="numTtim" min="0" max="5" step="0.1" value="1.5"></div>
+          <div class="field-label" style="margin-top:6px;"><label for="numKtim" data-i18n="lblKtim">TIM k<sub>TIM</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numKtim" min="0.2" max="10" step="0.1" value="2.0"></div>
+          <div class="field-label" style="margin-top:6px;"><label for="numRcont" data-i18n="lblRcont">Contact R<sub>cont</sub> (10<sup>&minus;4</sup> m<sup>2</sup> K W<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numRcont" min="0" max="20" step="0.5" value="5.0"></div>
+          <div class="stack-summary" id="stackSummary">Series h<sub>eff</sub> = 400 W m<sup>&minus;2</sup> K<sup>&minus;1</sup></div>
+        </div>
+
+        <div class="adv-subhead" data-i18n="advMat">Anisotropic Jellyroll Properties</div>
+        <div class="field-label"><label for="numKperp" data-i18n="lblKperp">Through-plane k<sub>&perp;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numKperp" min="0.2" max="2.5" step="0.05" value="0.80"></div>
+        <div class="field-label"><label for="numKpara" data-i18n="lblKpara">In-plane k<sub>&parallel;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numKpara" min="5" max="60" step="1" value="22"></div>
+        <div class="field-label"><label for="numRhocp" data-i18n="lblRhocp">Heat capacity &rho;c<sub>p</sub> (MJ m<sup>&minus;3</sup> K<sup>&minus;1</sup>)</label><input class="num-input" type="number" id="numRhocp" min="1.5" max="3.5" step="0.05" value="2.20"></div>
+
+        <div class="adv-subhead" data-i18n="advBms">BMS &amp; Fault Protocol</div>
+        <div class="field-label"><label for="numT2" data-i18n="lblT2">Custom ARC T<sub>2</sub> (&deg;C)</label><input class="num-input" type="number" id="numT2" min="90" max="260" step="0.5" value="198.4"></div>
+        <div class="field-label"><label for="numTau" data-i18n="lblTau">Warning window &tau; (s)</label><input class="num-input" type="number" id="numTau" min="60" max="900" step="15" value="300"></div>
+        <div class="field-label"><label for="numSig" data-i18n="lblSig">Sensor noise &sigma;<sub>T</sub> (&deg;C)</label><input class="num-input" type="number" id="numSig" min="0.1" max="2.0" step="0.05" value="0.50"></div>
+        <div class="field-label"><label for="numR0" data-i18n="lblR0">Defect radius r<sub>0</sub> (mm)</label><input class="num-input" type="number" id="numR0" min="1.0" max="8.0" step="0.5" value="2.5"></div>
+        <label class="check-row">
+          <input type="checkbox" id="chkDrift" checked onchange="scheduleAudit()">
+          <span data-i18n="lblDrift">Include pack drift (&plusmn;15% heating, &plusmn;0.5 &deg;C ambient)</span>
+        </label>
+      </div>
+    </details>
+  </aside>
+
+  <!-- RIGHT CORE CANVAS -->
+  <main class="right-col">
+    <!-- Single-row Verdict Strip -->
+    <section id="verdictStrip" class="verdict-strip p3">
+      <div class="verdict-main">
+        <div class="verdict-title-row">
+          <span class="phase-pill" id="phasePill"><span class="phase-dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</span>
+        </div>
+        <div class="verdict-sentence" id="verdictSentence"></div>
+      </div>
+      <div class="verdict-right">
+        <div class="pi-hero">
+          <div class="pi-hero-lbl">&Pi;<sub>fault</sub></div>
+          <div class="pi-hero-val" id="piHeroVal" style="color:var(--p3);">13.22</div>
+        </div>
+        <div class="quick-btns">
+          <button class="btn-sm" id="btnPinAB" onclick="togglePinA()" data-i18n="btnPinA">Pin Baseline A</button>
+          <button class="btn-sm" id="btnShare" onclick="copyShareLink()" data-i18n="btnShare">Copy Share Link</button>
+          <button class="btn-sm" onclick="openCardModal()" data-i18n="btnCardSm">Audit Card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- A -> B Comparison Delta Strip (Visible when Baseline A pinned) -->
+    <section id="abStrip" class="ab-strip">
+      <div class="ab-metrics" id="abMetrics"></div>
+      <button class="btn-sm" onclick="clearPinA()" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" data-i18n="btnClearAB">Clear A/B</button>
+    </section>
+
+    <!-- Hero Interactive Bi-Fo Design Map -->
+    <section class="panel map-card">
+      <div class="map-head">
+        <h3 data-i18n="mapTitle">Universal (Bi<sub>&perp;</sub>, Fo, &Pi;<sub>fault</sub>) Design Map — Your Pack vs 22 Reference Cells</h3>
+        <div class="map-legend">
+          <span class="leg-item"><span class="leg-sw c"></span><span data-i18n="legP1">Phase I (7)</span></span>
+          <span class="leg-item"><span class="leg-sw s"></span><span data-i18n="legP2">Phase II (9)</span></span>
+          <span class="leg-item"><span class="leg-sw d"></span><span data-i18n="legP3">Phase III (6)</span></span>
+          <span class="leg-item"><span style="color:#eab308;font-size:13px;">&#9733;</span><span data-i18n="legStar">Your pack</span></span>
+        </div>
+      </div>
+      <div class="map-stage">
+        <svg id="phaseMapSvg" viewBox="0 0 820 430" role="img" aria-label="Interactive Battery Thermal Observability Design Map"></svg>
+        <div id="mapTooltip" class="map-tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Bottom 3 Clean Tabs -->
+    <section class="panel tabs-card">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="diag" onclick="switchTab('diag')" data-i18n="tabDiag">Physical Diagnostics</button>
+        <button class="tab-btn" data-tab="rules" onclick="switchTab('rules')" data-i18n="tabRules">BMS Co-Design Rules</button>
+        <button class="tab-btn" data-tab="repro" onclick="switchTab('repro')" data-i18n="tabRepro">Reproduce &amp; Governing Laws</button>
       </div>
 
-      <div class="section-sep" data-i18n="secGeom">1. Cell Geometry</div>
-      <div class="seg-control">
-        <button class="seg-btn active" id="formBox" onclick="setForm('box')" data-i18n="formBox">Prismatic / Pouch</button>
-        <button class="seg-btn" id="formCyl" onclick="setForm('cyl')" data-i18n="formCyl">Cylindrical</button>
-      </div>
-
-      <div id="boxInputs">
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblLx">Thickness Lx (mm)</label><input class="ctrl-num" type="number" id="numLx" step="0.5" min="4" max="140" value="71"></div>
-          <input type="range" id="rngLx" min="5" max="120" step="0.5" value="71">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblLy">Width Ly (mm)</label><input class="ctrl-num" type="number" id="numLy" step="1" min="40" max="1000" value="173"></div>
-          <input type="range" id="rngLy" min="50" max="960" step="1" value="173">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblLz">Height Lz (mm)</label><input class="ctrl-num" type="number" id="numLz" step="1" min="40" max="400" value="207"></div>
-          <input type="range" id="rngLz" min="50" max="360" step="1" value="207">
-        </div>
-      </div>
-
-      <div id="cylInputs" style="display:none;">
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblR">Radius R (mm)</label><input class="ctrl-num" type="number" id="numR" step="0.5" min="5" max="40" value="23"></div>
-          <input type="range" id="rngR" min="6" max="35" step="0.5" value="23">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblH">Height H (mm)</label><input class="ctrl-num" type="number" id="numH" step="1" min="30" max="150" value="80"></div>
-          <input type="range" id="rngH" min="40" max="120" step="1" value="80">
-        </div>
-      </div>
-
-      <div class="section-sep" data-i18n="secCool">2. Cooling Stack &amp; Jellyroll</div>
-      <div class="seg-control">
-        <button class="seg-btn active" id="coolDirect" onclick="setCoolMode('direct')" data-i18n="coolDirect">Direct h_eff</button>
-        <button class="seg-btn" id="coolStack" onclick="setCoolMode('stack')" data-i18n="coolStack">h_cool + TIM + R_cont</button>
-      </div>
-
-      <div id="coolDirectBox">
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblHeff">Effective cooling h_eff (W/m&sup2;K)</label><input class="ctrl-num" type="number" id="numHeff" step="5" min="5" max="3000" value="400"></div>
-          <input type="range" id="rngHeff" min="5" max="2000" step="5" value="400">
-        </div>
-      </div>
-
-      <div id="coolStackBox" style="display:none;">
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblHcool">Coolant h_cool (W/m&sup2;K)</label><input class="ctrl-num" type="number" id="numHcool" step="10" min="10" max="4000" value="800"></div>
-          <input type="range" id="rngHcool" min="15" max="2500" step="10" value="800">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblTtim">TIM pad thickness (mm)</label><input class="ctrl-num" type="number" id="numTtim" step="0.1" min="0" max="5" value="1.5"></div>
-          <input type="range" id="rngTtim" min="0" max="4" step="0.1" value="1.5">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblKtim">TIM conductivity k_TIM (W/mK)</label><input class="ctrl-num" type="number" id="numKtim" step="0.1" min="0.2" max="10" value="2.0"></div>
-          <input type="range" id="rngKtim" min="0.3" max="6" step="0.1" value="2.0">
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head"><label data-i18n="lblRcont">Contact R_cont (10&minus;4 m&sup2;K/W)</label><input class="ctrl-num" type="number" id="numRcont" step="0.5" min="0" max="20" value="5.0"></div>
-          <input type="range" id="rngRcont" min="0" max="15" step="0.5" value="5.0">
-        </div>
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblKperp">Through-plane k&perp; (W/mK)</label><input class="ctrl-num" type="number" id="numKperp" step="0.05" min="0.2" max="2.5" value="0.80"></div>
-        <input type="range" id="rngKperp" min="0.3" max="1.6" step="0.05" value="0.80">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblKpara">In-plane k&parallel; (W/mK)</label><input class="ctrl-num" type="number" id="numKpara" step="1" min="5" max="60" value="22"></div>
-        <input type="range" id="rngKpara" min="8" max="40" step="1" value="22">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblRhocp">Heat capacity &rho;c_p (MJ/m&sup3;K)</label><input class="ctrl-num" type="number" id="numRhocp" step="0.05" min="1.5" max="3.5" value="2.20"></div>
-        <input type="range" id="rngRhocp" min="1.8" max="3.0" step="0.05" value="2.20">
-      </div>
-
-      <div class="section-sep" data-i18n="secSafety">3. Chemistry &amp; BMS Window</div>
-      <div class="chem-row">
-        <button class="chem-chip" onclick="setT2(126.3)">NMC811 (126 &deg;C)</button>
-        <button class="chem-chip" onclick="setT2(138.8)">NMC/SSB (139 &deg;C)</button>
-        <button class="chem-chip" onclick="setT2(186.5)">Na-ion (187 &deg;C)</button>
-        <button class="chem-chip" onclick="setT2(198.4)">LFP (198 &deg;C)</button>
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblT2">ARC runaway trigger T2 (&deg;C)</label><input class="ctrl-num" type="number" id="numT2" step="1" min="90" max="260" value="198.4"></div>
-        <input type="range" id="rngT2" min="100" max="240" step="1" value="198.4">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblTau">Warning horizon &tau; (s)</label><input class="ctrl-num" type="number" id="numTau" step="10" min="60" max="900" value="300"></div>
-        <input type="range" id="rngTau" min="60" max="600" step="15" value="300">
-      </div>
-      <div class="ctrl">
-        <div class="ctrl-head"><label data-i18n="lblSig">Sensor noise &sigma;_T (&deg;C)</label><input class="ctrl-num" type="number" id="numSig" step="0.05" min="0.1" max="2.0" value="0.50"></div>
-        <input type="range" id="rngSig" min="0.1" max="1.5" step="0.05" value="0.50">
-      </div>
-    </aside>
-
-    <!-- RIGHT: Dashboard -->
-    <main>
-      <div class="sticky-hud">
-        <div id="verdictBanner" class="verdict-banner verdict-p3">
-          <div>
-            <div class="verdict-badge" id="verdictBadge"><span class="dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</div>
-            <div class="verdict-sub" id="verdictMech">Dual-locked (high Bi_perp AND low Fo_tau)</div>
-          </div>
-          <div class="runtime-tag" id="runtimeTag">Exact 64&sup3; FVM: 6 ms</div>
-          <div class="margin-wrap">
-            <div class="margin-head">
-              <span id="marginLeft">Detection ceiling P_min vs Runaway threshold P_crit</span>
-              <span id="marginRight">&Pi;_fault = 9.37 (&ge; 1 = Blind)</span>
+      <!-- Tab 1: 2x2 Physical Diagnostics Scorecard -->
+      <div id="tab-diag" class="tab-pane active">
+        <div class="score-grid">
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-lbl" data-i18n="scBiLbl">Lock 1 · Biot Number Bi<sub>&perp;</sub></span>
+              <span class="score-tag" id="tagBi"></span>
             </div>
-            <div class="margin-track"><div class="margin-fill" id="marginFill" style="width:90%;background:var(--p3);"></div></div>
+            <div class="score-val" id="valBi">17.75</div>
+            <div class="score-sub" id="subBi"></div>
           </div>
-        </div>
 
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-lbl" data-i18n="kpiBi">Lock 1: Biot Bi&perp;</div>
-            <div class="kpi-val" id="valBi">17.75</div>
-            <div class="kpi-sub" id="subBi">Surf/Core: 10.1%</div>
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-lbl" data-i18n="scFoLbl">Lock 2 · Fourier Number Fo<sub>&tau;</sub></span>
+              <span class="score-tag" id="tagFo"></span>
+            </div>
+            <div class="score-val" id="valFo">0.0866</div>
+            <div class="score-sub" id="subFo"></div>
           </div>
-          <div class="kpi">
-            <div class="kpi-lbl" data-i18n="kpiFo">Lock 2: Fourier Fo_&tau;</div>
-            <div class="kpi-val" id="valFo">0.0866</div>
-            <div class="kpi-sub" id="subFo">&tau;_D = 57.8 min</div>
+
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-lbl" data-i18n="scPLbl">Fault Power Ceiling P<sub>min</sub> / P<sub>crit</sub></span>
+              <span class="score-tag" id="tagP"></span>
+            </div>
+            <div class="score-val" id="valP">574 / 61.7 W</div>
+            <div class="score-sub" id="subP"></div>
+            <div class="margin-bar"><div class="margin-fill" id="marginFill"></div></div>
           </div>
-          <div class="kpi">
-            <div class="kpi-lbl" data-i18n="kpiP">P_min / P_crit (W)</div>
-            <div class="kpi-val" id="valP">574 / 61</div>
-            <div class="kpi-sub" id="subP">With drift: 815 W</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl" data-i18n="kpiPi">Safety Ratio &Pi;_fault</div>
-            <div class="kpi-val" id="valPi">9.37</div>
-            <div class="kpi-sub" id="subPi">Drift-aware: 13.30</div>
+
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-lbl" data-i18n="scEisLbl">Bulk EIS Quasi-Steady Window</span>
+              <span class="score-tag" id="tagEis">Fo &ge; 0.8</span>
+            </div>
+            <div class="score-val" id="valEis">46.2 min</div>
+            <div class="score-sub" id="subEis"></div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span data-i18n="mapTitle">Live Universal Design Map — Your Pack vs 22 Commercial &amp; Next-Gen Cells</span>
-          <span style="font-size:0.75rem;color:var(--subtle);" data-i18n="mapHint">Hover any cell &bull; Star = your custom pack</span>
-        </div>
-        <div class="map-wrap">
-          <svg id="phaseMapSvg" viewBox="0 0 760 400"></svg>
-          <div id="mapTooltip" class="tooltip"></div>
-        </div>
-
-        <div class="rx-list">
-          <div class="rx-box">
-            <h4 data-i18n="rx1Title">1. Surface Thermistors</h4>
+      <!-- Tab 2: BMS Co-Design Rules -->
+      <div id="tab-rules" class="tab-pane">
+        <div class="rules-grid">
+          <div class="rule-card">
+            <h4><span class="rule-num">1</span><span data-i18n="rx1Title">Placement &amp; Symmetry</span></h4>
             <p id="rx1Text"></p>
           </div>
-          <div class="rx-box">
-            <h4 data-i18n="rx2Title">2. Core Thermometry (EIS)</h4>
+          <div class="rule-card">
+            <h4><span class="rule-num">2</span><span data-i18n="rx2Title">Core Tracking via Bulk EIS</span></h4>
             <p id="rx2Text"></p>
           </div>
-          <div class="rx-box">
-            <h4 data-i18n="rx3Title">3. Pinpoint Short Bypass</h4>
+          <div class="rule-card">
+            <h4><span class="rule-num">3</span><span data-i18n="rx3Title">Pinpoint Short Bypass</span></h4>
             <p id="rx3Text"></p>
           </div>
         </div>
-
-        <div class="export-bar">
-          <div class="cli-preview" id="cliPreview">python audit_battery_pack.py --preset 280ah-liquid</div>
-          <button class="btn-action" onclick="copyCLI()" id="btnCopy" data-i18n="btnCopy">Copy CLI</button>
-          <button class="btn-action" onclick="downloadJSON()" data-i18n="btnJson">Export JSON</button>
-        </div>
       </div>
 
-      <div class="footer-laws">
-        <div>
-          <strong data-i18n="lawsLbl">Governing Physical Laws:</strong>
-          <span class="law-pill">I_surf &prop; Bi&perp;&minus;&sup2;</span>
-          <span class="law-pill">P_min &prop; (1+2Bi&perp;Fo_&tau;) Fo_&tau;&minus;&sup2; exp(1/4Fo_&tau;)</span>
-          <span class="law-pill">T_core = (1+d/2)T_EIS &minus; (d/2)T_surf</span>
-          <span class="law-pill">&Pi;_fault = P_min / P_crit &ge; 1</span>
+      <!-- Tab 3: Reproduce & Governing Laws -->
+      <div id="tab-repro" class="tab-pane">
+        <div class="cli-row">
+          <code class="cli-box" id="cliPreview">python audit_battery_pack.py --preset 280ah-liquid</code>
+          <button class="btn-ghost" id="btnCopyCli" onclick="copyCLI()" data-i18n="btnCopyCli">Copy CLI</button>
+          <button class="btn-ghost" onclick="downloadJSON()" data-i18n="btnJson">Download JSON</button>
+          <a class="btn-ghost" href="audit_battery_pack.py" download>audit_battery_pack.py</a>
         </div>
-        <div data-i18n="footerNote">100% client-side 3D FVM solver &bull; Exact parity with audit_battery_pack.py</div>
+        <div class="laws-grid">
+          <div class="law-card">
+            <div class="law-title" data-i18n="law1T">1. Cooling Boundary Lock (Theorem 1)</div>
+            <div class="law-eq">&Delta;T<sub>surf</sub>/&Delta;T<sub>core</sub> = (1 + Bi<sub>&perp;</sub>/2)<sup>&minus;1</sup> &nbsp;&middot;&nbsp; I<sub>surf</sub> &prop; Bi<sub>&perp;</sub><sup>&minus;2</sup></div>
+            <div class="law-note" data-i18n="law1N">Holds asymptotically at strongly cooled monitored boundaries under fixed noise; Bi<sub>&perp;</sub> = 2 removes 75% of steady boundary Fisher information.</div>
+          </div>
+          <div class="law-card">
+            <div class="law-title" data-i18n="law2T">2. Diffusive Thickness Wall (Theorem 2)</div>
+            <div class="law-eq">P<sub>min</sub>(&tau;) &prop; [(1 + 2Bi<sub>&perp;</sub>Fo<sub>&tau;</sub>) / (a&radic;&tau; Fo<sub>&tau;</sub><sup>2</sup>)] exp(1 / 4Fo<sub>&tau;</sub>)</div>
+            <div class="law-note" data-i18n="law2N">Exact 1D short-time step-fault GLRT scaling (Fo<sub>&tau;</sub> &ll; 1): scales as Fo<sub>&tau;</sub><sup>&minus;5/2</sup> at fixed half-thickness a, and Fo<sub>&tau;</sub><sup>&minus;3/2</sup> at fixed window &tau;.</div>
+          </div>
+          <div class="law-card">
+            <div class="law-title" data-i18n="law3T">3. Cooling-Invariant Bulk EIS Closure (Theorem 4)</div>
+            <div class="law-eq">T<sub>core</sub> = (1 + d/2)T<sub>EIS</sub> &minus; (d/2)T<sub>surf</sub> &nbsp;(d = 1 slab, 2 cyl.)</div>
+            <div class="law-note" data-i18n="law3N">Exact cancellation of h, k<sub>&perp;</sub>, and q in the step-heating quasi-steady window (Fo &ge; 0.8, &lt;0.8% transient error).</div>
+          </div>
+          <div class="law-card">
+            <div class="law-title" data-i18n="law4T">4. Unified Finite-Domain Safety Ratio</div>
+            <div class="law-eq">&Pi;<sub>fault</sub> &equiv; P<sub>min</sub>(&tau;) / P<sub>crit</sub>(T<sub>2</sub>) &ge; 1 &rArr; Phase III</div>
+            <div class="law-note" data-i18n="law4N">Both P<sub>min</sub> and P<sub>crit</sub> share the identical finite-domain Robin 3D FVM geometry, defect radius r<sub>0</sub>, and ARC trigger T<sub>2</sub>.</div>
+          </div>
+        </div>
       </div>
-    </main>
+    </section>
+  </main>
+</div>
+
+<!-- CITE MODAL -->
+<div id="citeModal" class="modal-backdrop" onclick="if(event.target===this) closeCiteModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 data-i18n="citeTitle">Cite This Work &amp; Audit Tool</h3>
+      <button class="modal-close" onclick="closeCiteModal()" aria-label="Close">&times;</button>
+    </div>
+    <div style="font-size:0.79rem;color:var(--muted);margin-bottom:6px;" data-i18n="citePlainLbl">Plain-text reference:</div>
+    <div class="code-pre" id="citePlain">Yu, Z., et al. Physical limits of thermal sensing in large-format batteries. Interactive 3D FVM Pack Observability Auditor: https://zhouyufzu.github.io/battery-thermal-observability/</div>
+    <div style="font-size:0.79rem;color:var(--muted);margin-bottom:6px;">BibTeX:</div>
+    <div class="code-pre" id="citeBib">@article{yu2026physical,
+  author  = {Yu, Zhou and others},
+  title   = {Physical limits of thermal sensing in large-format batteries},
+  journal = {Manuscript submitted},
+  year    = {2026},
+  url     = {https://github.com/ZhouYuFZU/battery-thermal-observability}
+}</div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btnCopyPlain" onclick="copyText('citePlain','btnCopyPlain')" data-i18n="copyPlain">Copy Plain Text</button>
+      <button class="btn-primary" id="btnCopyBib" onclick="copyText('citeBib','btnCopyBib')" data-i18n="copyBib">Copy BibTeX</button>
+    </div>
   </div>
 </div>
 
+<!-- 1-PAGE 16:9 AUDIT REPORT CARD MODAL -->
+<div id="cardModal" class="modal-backdrop" onclick="if(event.target===this) closeCardModal()">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3 data-i18n="cardModalTitle">1-Page 16:9 Engineering Audit Report Card</h3>
+      <button class="modal-close" onclick="closeCardModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="card-preview-wrap" id="cardPreviewWrap"></div>
+    <div class="modal-actions">
+      <span style="font-size:0.77rem;color:var(--muted);" data-i18n="cardModalHint">3200 &times; 1800 px Retina PNG (slides &amp; design reviews) or crisp A4 Landscape PDF via browser print.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-ghost" onclick="printAuditCard()" data-i18n="btnPrintPdf">Print / Save PDF</button>
+        <button class="btn-primary" id="btnDownloadPng" onclick="downloadAuditCardPNG()" data-i18n="btnDownloadPng">Download 16:9 PNG (3200&times;1800)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Print Container -->
+<div id="printAuditSheet"></div>
+
 <script>
 // ============================================================================
-// 1. EXACT SYMMETRIC TRIDIAGONAL EIGENSOLVER (Implicit QL with Wilkinson Shift)
-//    Ported cleanly from EISPACK tql2 -> matches scipy.linalg.eigh_tridiagonal
+// 1. EXACT SYMMETRIC TRIDIAGONAL EIGENSOLVER (EISPACK tql2)
 // ============================================================================
 function eighTridiagonal(dIn, eIn) {
   const n = dIn.length;
@@ -663,14 +722,11 @@ function eighTridiagonal(dIn, eIn) {
   const e = new Float64Array(n);
   for (let i = 0; i < n - 1; i++) e[i] = eIn[i];
   e[n - 1] = 0.0;
-
-  // Z stores eigenvectors row-major: Z[row * n + col]
   const Z = new Float64Array(n * n);
   for (let i = 0; i < n; i++) Z[i * n + i] = 1.0;
 
   for (let l = 0; l < n; l++) {
-    let iter = 0;
-    let m;
+    let iter = 0, m;
     do {
       for (m = l; m < n - 1; m++) {
         const dd = Math.abs(d[m]) + Math.abs(d[m + 1]);
@@ -681,45 +737,29 @@ function eighTridiagonal(dIn, eIn) {
         let g = (d[l + 1] - d[l]) / (2.0 * e[l]);
         let r = Math.hypot(g, 1.0);
         g = d[m] - d[l] + e[l] / (g + (g >= 0 ? Math.abs(r) : -Math.abs(r)));
-        let s = 1.0, c = 1.0, p = 0.0;
-        let i;
+        let s = 1.0, c = 1.0, p = 0.0, i;
         for (i = m - 1; i >= l; i--) {
-          let f = s * e[i];
-          let b = c * e[i];
+          let f = s * e[i], b = c * e[i];
           r = Math.hypot(f, g);
           e[i + 1] = r;
-          if (r === 0.0) {
-            d[i + 1] -= p;
-            e[m] = 0.0;
-            break;
-          }
-          s = f / r;
-          c = g / r;
-          g = d[i + 1] - p;
+          if (r === 0.0) { d[i + 1] -= p; e[m] = 0.0; break; }
+          s = f / r; c = g / r; g = d[i + 1] - p;
           r = (d[i] - g) * s + 2.0 * c * b;
-          p = s * r;
-          d[i + 1] = g + p;
-          g = c * r - b;
+          p = s * r; d[i + 1] = g + p; g = c * r - b;
           for (let k = 0; k < n; k++) {
-            const idx1 = k * n + (i + 1);
-            const idx0 = k * n + i;
+            const idx1 = k * n + (i + 1), idx0 = k * n + i;
             f = Z[idx1];
             Z[idx1] = s * Z[idx0] + c * f;
             Z[idx0] = c * Z[idx0] - s * f;
           }
         }
         if (r === 0.0 && i >= l) continue;
-        d[l] -= p;
-        e[l] = g;
-        e[m] = 0.0;
+        d[l] -= p; e[l] = g; e[m] = 0.0;
       }
     } while (m !== l);
   }
-
-  // Sort ascending by eigenvalue
   const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => d[a] - d[b]);
-  const evals = new Float64Array(n);
-  const V = new Float64Array(n * n);
+  const evals = new Float64Array(n), V = new Float64Array(n * n);
   for (let j = 0; j < n; j++) {
     const src = order[j];
     evals[j] = d[src] > 0 ? d[src] : 0.0;
@@ -729,162 +769,50 @@ function eighTridiagonal(dIn, eIn) {
 }
 
 function build1DCartFVM(L, k, h0, hL, N) {
-  const dx = L / N;
-  const xc = new Float64Array(N);
+  const dx = L / N, xc = new Float64Array(N);
   for (let i = 0; i < N; i++) xc[i] = (i + 0.5) * dx;
   const gInt = k / dx;
   const g0 = h0 <= 0 ? 0.0 : 1.0 / (0.5 * dx / k + 1.0 / h0);
   const gL = hL <= 0 ? 0.0 : 1.0 / (0.5 * dx / k + 1.0 / hL);
-  const diag = new Float64Array(N);
-  const off = new Float64Array(N - 1);
+  const diag = new Float64Array(N), off = new Float64Array(N - 1);
   for (let i = 0; i < N; i++) diag[i] = 2.0 * gInt / dx;
   diag[0] = (gInt + g0) / dx;
   diag[N - 1] = (gInt + gL) / dx;
   for (let i = 0; i < N - 1; i++) off[i] = -gInt / dx;
   const { evals, V } = eighTridiagonal(diag, off);
-  const f0 = new Float64Array(N);
-  const cMid = new Float64Array(N);
+  const f0 = new Float64Array(N), cMid = new Float64Array(N);
   const sf = 1.0 / (1.0 + h0 * dx / (2.0 * k));
   const mid = Math.floor(N / 2);
   for (let j = 0; j < N; j++) {
-    f0[j] = sf * V[0 * N + j];
+    f0[j] = sf * V[j];
     cMid[j] = (N % 2 === 0) ? 0.5 * (V[(mid - 1) * N + j] + V[mid * N + j]) : V[mid * N + j];
   }
   return { evals, V, xc, dx, f0, cMid };
 }
 
 function build1DRadialFVM(R, kr, hr, Nr) {
-  const dr = R / Nr;
-  const rc = new Float64Array(Nr);
-  const Avol = new Float64Array(Nr);
-  const Gint = new Float64Array(Nr - 1);
+  const dr = R / Nr, rc = new Float64Array(Nr), Avol = new Float64Array(Nr), Gint = new Float64Array(Nr - 1);
   for (let i = 0; i < Nr; i++) {
     const r0 = i * dr, r1 = (i + 1) * dr;
     rc[i] = 0.5 * (r0 + r1);
     Avol[i] = Math.PI * (r1 * r1 - r0 * r0);
   }
-  for (let i = 0; i < Nr - 1; i++) {
-    const re = (i + 1) * dr;
-    Gint[i] = 2.0 * Math.PI * re * kr / dr;
-  }
+  for (let i = 0; i < Nr - 1; i++) Gint[i] = 2.0 * Math.PI * (i + 1) * dr * kr / dr;
   const Gout = hr <= 0 ? 0.0 : (2.0 * Math.PI * R) / (0.5 * dr / kr + 1.0 / hr);
   const diagK = new Float64Array(Nr);
-  for (let i = 0; i < Nr - 1; i++) {
-    diagK[i] += Gint[i];
-    diagK[i + 1] += Gint[i];
-  }
+  for (let i = 0; i < Nr - 1; i++) { diagK[i] += Gint[i]; diagK[i + 1] += Gint[i]; }
   diagK[Nr - 1] += Gout;
   const invSA = new Float64Array(Nr);
   for (let i = 0; i < Nr; i++) invSA[i] = 1.0 / Math.sqrt(Avol[i]);
-  const diagSym = new Float64Array(Nr);
-  const offSym = new Float64Array(Nr - 1);
+  const diagSym = new Float64Array(Nr), offSym = new Float64Array(Nr - 1);
   for (let i = 0; i < Nr; i++) diagSym[i] = diagK[i] * invSA[i] * invSA[i];
   for (let i = 0; i < Nr - 1; i++) offSym[i] = -Gint[i] * invSA[i] * invSA[i + 1];
   const { evals, V: U } = eighTridiagonal(diagSym, offSym);
-  const Phi = new Float64Array(Nr * Nr);
-  const fR = new Float64Array(Nr);
+  const Phi = new Float64Array(Nr * Nr), fR = new Float64Array(Nr);
   const sf = 1.0 / (1.0 + hr * dr / (2.0 * kr));
-  for (let i = 0; i < Nr; i++) {
-    for (let j = 0; j < Nr; j++) Phi[i * Nr + j] = invSA[i] * U[i * Nr + j];
-  }
+  for (let i = 0; i < Nr; i++) for (let j = 0; j < Nr; j++) Phi[i * Nr + j] = invSA[i] * U[i * Nr + j];
   for (let j = 0; j < Nr; j++) fR[j] = sf * Phi[(Nr - 1) * Nr + j];
   return { evals, Phi, rc, Avol, fR };
-}
-
-function computeFiniteDomainHotspotRise(p, r0) {
-  const nQ = 220, uMin = -13.0, du = 13.0 / (nQ - 1);
-  const s = new Float64Array(nQ);
-  for (let q = 0; q < nQ; q++) s[q] = p.tau_s * Math.exp(uMin + q * du);
-
-  const eval1D = (evals, w) => {
-    const idx = activeIndices(w, 1e-10);
-    const out = new Float64Array(nQ);
-    let g0 = 0;
-    for (const m of idx) {
-      g0 += w[m];
-      const rate = evals[m] / p.rho_cp;
-      const wm = w[m];
-      for (let q = 0; q < nQ; q++) out[q] += wm * Math.exp(-rate * s[q]);
-    }
-    return { G: out, g0 };
-  };
-
-  if (p.form === "box") {
-    const Lx = p.Lx_mm * 1e-3;
-    const Ly = Math.min(p.Ly_mm * 1e-3, 0.36); // >360 mm lateral faces are >4x diffusion length away
-    const Lz = Math.min(p.Lz_mm * 1e-3, 0.36);
-    const Nx = Math.min(Math.max(96, Math.ceil(Lx / (r0 / 2.2))), 192);
-    const Ny = Math.min(Math.max(96, Math.ceil(Ly / (r0 / 2.2))), 192);
-    const Nz = Math.min(Math.max(96, Math.ceil(Lz / (r0 / 2.2))), 192);
-    const fx = build1DCartFVM(Lx, p.k_perp, p.h_eff, p.h_eff, Nx);
-    const fy = build1DCartFVM(Ly, p.k_para, 15.0, 15.0, Ny);
-    const fz = build1DCartFVM(Lz, p.k_para, 15.0, 15.0, Nz);
-    const mkG = (f, L, N) => {
-      const g = new Float64Array(N); let sg = 0;
-      for (let i = 0; i < N; i++) { g[i] = Math.exp(-0.5 * Math.pow((f.xc[i] - 0.5 * L) / r0, 2)); sg += g[i] * f.dx; }
-      for (let i = 0; i < N; i++) g[i] /= sg;
-      const sv = matVecT(f.V, N, g);
-      const w = new Float64Array(N);
-      for (let i = 0; i < N; i++) w[i] = f.cMid[i] * sv[i];
-      return eval1D(f.evals, w);
-    };
-    const rx = mkG(fx, Lx, Nx), ry = mkG(fy, Ly, Ny), rz = mkG(fz, Lz, Nz);
-    let trap = 0;
-    for (let q = 0; q < nQ; q++) {
-      const v = rx.G[q] * ry.G[q] * rz.G[q] * s[q];
-      trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * v * du;
-    }
-    return (rx.g0 * ry.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
-  } else {
-    const R = p.R_mm * 1e-3, H = Math.min(p.H_mm * 1e-3, 0.36);
-    const Nr = Math.min(Math.max(96, Math.ceil(R / (r0 / 2.5))), 160);
-    const Nz = Math.min(Math.max(96, Math.ceil(H / (r0 / 2.2))), 192);
-    const fr = build1DRadialFVM(R, p.k_perp, p.h_eff, Nr);
-    const fz = build1DCartFVM(H, p.k_para, 15.0, 15.0, Nz);
-    const gr = new Float64Array(Nr), Agr = new Float64Array(Nr);
-    let sgr = 0;
-    for (let i = 0; i < Nr; i++) { gr[i] = Math.exp(-0.5 * Math.pow(fr.rc[i] / r0, 2)); sgr += gr[i] * fr.Avol[i]; }
-    for (let i = 0; i < Nr; i++) Agr[i] = fr.Avol[i] * (gr[i] / sgr);
-    const sr = matVecT(fr.Phi, Nr, Agr);
-    const wr = new Float64Array(Nr);
-    for (let i = 0; i < Nr; i++) wr[i] = fr.Phi[0 * Nr + i] * sr[i];
-    const rr = eval1D(fr.evals, wr);
-
-    const gz = new Float64Array(Nz); let sgz = 0;
-    for (let i = 0; i < Nz; i++) { gz[i] = Math.exp(-0.5 * Math.pow((fz.xc[i] - 0.5 * H) / r0, 2)); sgz += gz[i] * fz.dx; }
-    for (let i = 0; i < Nz; i++) gz[i] /= sgz;
-    const sz = matVecT(fz.V, Nz, gz);
-    const wz = new Float64Array(Nz);
-    for (let i = 0; i < Nz; i++) wz[i] = fz.cMid[i] * sz[i];
-    const rz = eval1D(fz.evals, wz);
-
-    let trap = 0;
-    for (let q = 0; q < nQ; q++) {
-      const v = rr.G[q] * rz.G[q] * s[q];
-      trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * v * du;
-    }
-    return (rr.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
-  }
-}
-
-// Normal inverse CDF (Acklam's rational approximation, accuracy < 1.15e-9)
-function normPPF(p) {
-  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239e0];
-  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
-  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838e0, -2.549732539343734e0, 4.374664141464968e0, 2.938163982698783e0];
-  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996e0, 3.754408661907416e0];
-  const pLow = 0.02425, pHigh = 1 - pLow;
-  let q, r;
-  if (p < pLow) {
-    q = Math.sqrt(-2 * Math.log(p));
-    return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
-  } else if (p <= pHigh) {
-    q = p - 0.5; r = q * q;
-    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
-  } else {
-    q = Math.sqrt(-2 * Math.log(1 - p));
-    return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
-  }
 }
 
 function matVecT(V, N, x) {
@@ -900,10 +828,81 @@ function matVecT(V, N, x) {
 function activeIndices(w, relTol = 1e-11) {
   let mx = 0;
   for (let i = 0; i < w.length; i++) if (Math.abs(w[i]) > mx) mx = Math.abs(w[i]);
-  const idx = [];
-  const thr = mx * relTol;
+  const idx = [], thr = mx * relTol;
   for (let i = 0; i < w.length; i++) if (Math.abs(w[i]) > thr) idx.push(i);
   return idx;
+}
+
+function normPPF(p) {
+  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239e0];
+  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838e0, -2.549732539343734e0, 4.374664141464968e0, 2.938163982698783e0];
+  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996e0, 3.754408661907416e0];
+  const pLow = 0.02425, pHigh = 1 - pLow;
+  let q, r;
+  if (p < pLow) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p <= pHigh) { q = p - 0.5; r = q * q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  q = Math.sqrt(-2 * Math.log(1 - p));
+  return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+
+function computeFiniteDomainHotspotRise(p, r0) {
+  const nQ = 220, uMin = -13.0, du = 13.0 / (nQ - 1);
+  const s = new Float64Array(nQ);
+  for (let q = 0; q < nQ; q++) s[q] = p.tau_s * Math.exp(uMin + q * du);
+  const eval1D = (evals, w) => {
+    const idx = activeIndices(w, 1e-10);
+    const out = new Float64Array(nQ);
+    let g0 = 0;
+    for (const m of idx) {
+      g0 += w[m];
+      const rate = evals[m] / p.rho_cp, wm = w[m];
+      for (let q = 0; q < nQ; q++) out[q] += wm * Math.exp(-rate * s[q]);
+    }
+    return { G: out, g0 };
+  };
+  if (p.form === "box") {
+    const Lx = p.Lx_mm * 1e-3, Ly = Math.min(p.Ly_mm * 1e-3, 0.36), Lz = Math.min(p.Lz_mm * 1e-3, 0.36);
+    const Nx = Math.min(Math.max(96, Math.ceil(Lx / (r0 / 2.2))), 192);
+    const Ny = Math.min(Math.max(96, Math.ceil(Ly / (r0 / 2.2))), 192);
+    const Nz = Math.min(Math.max(96, Math.ceil(Lz / (r0 / 2.2))), 192);
+    const fx = build1DCartFVM(Lx, p.k_perp, p.h_eff, p.h_eff, Nx);
+    const fy = build1DCartFVM(Ly, p.k_para, 15.0, 15.0, Ny);
+    const fz = build1DCartFVM(Lz, p.k_para, 15.0, 15.0, Nz);
+    const mkG = (f, L, N) => {
+      const g = new Float64Array(N); let sg = 0;
+      for (let i = 0; i < N; i++) { g[i] = Math.exp(-0.5 * Math.pow((f.xc[i] - 0.5 * L) / r0, 2)); sg += g[i] * f.dx; }
+      for (let i = 0; i < N; i++) g[i] /= sg;
+      const sv = matVecT(f.V, N, g), w = new Float64Array(N);
+      for (let i = 0; i < N; i++) w[i] = f.cMid[i] * sv[i];
+      return eval1D(f.evals, w);
+    };
+    const rx = mkG(fx, Lx, Nx), ry = mkG(fy, Ly, Ny), rz = mkG(fz, Lz, Nz);
+    let trap = 0;
+    for (let q = 0; q < nQ; q++) trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * (rx.G[q] * ry.G[q] * rz.G[q] * s[q]) * du;
+    return (rx.g0 * ry.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
+  } else {
+    const R = p.R_mm * 1e-3, H = Math.min(p.H_mm * 1e-3, 0.36);
+    const Nr = Math.min(Math.max(96, Math.ceil(R / (r0 / 2.5))), 160);
+    const Nz = Math.min(Math.max(96, Math.ceil(H / (r0 / 2.2))), 192);
+    const fr = build1DRadialFVM(R, p.k_perp, p.h_eff, Nr);
+    const fz = build1DCartFVM(H, p.k_para, 15.0, 15.0, Nz);
+    const gr = new Float64Array(Nr), Agr = new Float64Array(Nr); let sgr = 0;
+    for (let i = 0; i < Nr; i++) { gr[i] = Math.exp(-0.5 * Math.pow(fr.rc[i] / r0, 2)); sgr += gr[i] * fr.Avol[i]; }
+    for (let i = 0; i < Nr; i++) Agr[i] = fr.Avol[i] * (gr[i] / sgr);
+    const sr = matVecT(fr.Phi, Nr, Agr), wr = new Float64Array(Nr);
+    for (let i = 0; i < Nr; i++) wr[i] = fr.Phi[i] * sr[i];
+    const rr = eval1D(fr.evals, wr);
+    const gz = new Float64Array(Nz); let sgz = 0;
+    for (let i = 0; i < Nz; i++) { gz[i] = Math.exp(-0.5 * Math.pow((fz.xc[i] - 0.5 * H) / r0, 2)); sgz += gz[i] * fz.dx; }
+    for (let i = 0; i < Nz; i++) gz[i] /= sgz;
+    const sz = matVecT(fz.V, Nz, gz), wz = new Float64Array(Nz);
+    for (let i = 0; i < Nz; i++) wz[i] = fz.cMid[i] * sz[i];
+    const rz = eval1D(fz.evals, wz);
+    let trap = 0;
+    for (let q = 0; q < nQ; q++) trap += (q === 0 || q === nQ - 1 ? 0.5 : 1.0) * (rr.G[q] * rz.G[q] * s[q]) * du;
+    return (rr.g0 * rz.g0 * s[0] + trap) / p.rho_cp;
+  }
 }
 
 function auditPackJS(p) {
@@ -914,19 +913,15 @@ function auditPackJS(p) {
   for (let i = 0; i < Tlen; i++) tGrid[i] = i * dt;
 
   const qNom = 3.0e4, nuisQ = 0.15, nuisTinf = 0.50, P_FA = 1e-4, P_D = 0.99;
-  const S1 = new Float64Array(Tlen);
-  const Y1 = new Float64Array(Tlen);
+  const S1 = new Float64Array(Tlen), Y1 = new Float64Array(Tlen);
   let a, Bi_perp, nSens;
 
   if (p.form === "box") {
     const Lx = p.Lx_mm * 1e-3, Ly = p.Ly_mm * 1e-3, Lz = p.Lz_mm * 1e-3;
-    a = 0.5 * Lx;
-    Bi_perp = p.h_eff * a / p.k_perp;
-    nSens = 2;
+    a = 0.5 * Lx; Bi_perp = p.h_eff * a / p.k_perp; nSens = 2;
     const fx = build1DCartFVM(Lx, p.k_perp, p.h_eff, p.h_eff, N);
     const fy = build1DCartFVM(Ly, p.k_para, 15.0, 15.0, N);
     const fz = build1DCartFVM(Lz, p.k_para, 15.0, 15.0, N);
-
     const gx = new Float64Array(N), gy = new Float64Array(N), gz = new Float64Array(N), ones = new Float64Array(N);
     let sgx = 0, sgy = 0, sgz = 0;
     for (let i = 0; i < N; i++) {
@@ -936,56 +931,37 @@ function auditPackJS(p) {
       gz[i] = Math.exp(-0.5 * Math.pow((fz.xc[i] - 0.5 * Lz) / r0, 2)); sgz += gz[i] * fz.dx;
     }
     for (let i = 0; i < N; i++) { gx[i] /= sgx; gy[i] /= sgy; gz[i] /= sgz; }
-
     const sx = matVecT(fx.V, N, gx), sy = matVecT(fy.V, N, gy), sz = matVecT(fz.V, N, gz);
     const ux = matVecT(fx.V, N, ones), uy = matVecT(fy.V, N, ones), uz = matVecT(fz.V, N, ones);
-
     const wfx = new Float64Array(N), wfy = new Float64Array(N), wfz = new Float64Array(N);
     const wux = new Float64Array(N), wuy = new Float64Array(N), wuz = new Float64Array(N);
     for (let i = 0; i < N; i++) {
       wfx[i] = fx.f0[i] * sx[i]; wfy[i] = fy.cMid[i] * sy[i]; wfz[i] = fz.cMid[i] * sz[i];
       wux[i] = fx.f0[i] * ux[i]; wuy[i] = fy.cMid[i] * uy[i]; wuz[i] = fz.cMid[i] * uz[i];
     }
-
-    // Exact active-mode pruning (identically skips zero odd modes -> exact N=64 in <10 ms!)
     const ixF = activeIndices(wfx), iyF = activeIndices(wfy), izF = activeIndices(wfz);
     const ixU = activeIndices(wux), iyU = activeIndices(wuy), izU = activeIndices(wuz);
-
-    const mF = ixF.length * iyF.length * izF.length;
-    const lamF = new Float64Array(mF), wtF = new Float64Array(mF);
+    const mF = ixF.length * iyF.length * izF.length, lamF = new Float64Array(mF), wtF = new Float64Array(mF);
     let ptr = 0;
     for (const i of ixF) for (const j of iyF) for (const k of izF) {
       lamF[ptr] = (fx.evals[i] + fy.evals[j] + fz.evals[k]) / p.rho_cp;
-      wtF[ptr] = (wfx[i] * wfy[j] * wfz[k]) / p.rho_cp;
-      ptr++;
+      wtF[ptr] = (wfx[i] * wfy[j] * wfz[k]) / p.rho_cp; ptr++;
     }
-    const mU = ixU.length * iyU.length * izU.length;
-    const lamU = new Float64Array(mU), wtU = new Float64Array(mU);
+    const mU = ixU.length * iyU.length * izU.length, lamU = new Float64Array(mU), wtU = new Float64Array(mU);
     ptr = 0;
     for (const i of ixU) for (const j of iyU) for (const k of izU) {
       lamU[ptr] = (fx.evals[i] + fy.evals[j] + fz.evals[k]) / p.rho_cp;
-      wtU[ptr] = (wux[i] * wuy[j] * wuz[k]) * (qNom / p.rho_cp);
-      ptr++;
+      wtU[ptr] = (wux[i] * wuy[j] * wuz[k]) * (qNom / p.rho_cp); ptr++;
     }
-
     for (let ti = 1; ti < Tlen; ti++) {
-      const tau = tGrid[ti];
-      let sSum = 0, ySum = 0;
-      for (let m = 0; m < mF; m++) {
-        const lm = lamF[m], lt = lm * tau;
-        sSum += wtF[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt));
-      }
-      for (let m = 0; m < mU; m++) {
-        const lm = lamU[m], lt = lm * tau;
-        ySum += wtU[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt));
-      }
+      const tau = tGrid[ti]; let sSum = 0, ySum = 0;
+      for (let m = 0; m < mF; m++) { const lm = lamF[m], lt = lm * tau; sSum += wtF[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt)); }
+      for (let m = 0; m < mU; m++) { const lm = lamU[m], lt = lm * tau; ySum += wtU[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt)); }
       S1[ti] = sSum; Y1[ti] = ySum;
     }
   } else {
     const R = p.R_mm * 1e-3, H = p.H_mm * 1e-3;
-    a = R;
-    Bi_perp = p.h_eff * R / p.k_perp;
-    nSens = 1;
+    a = R; Bi_perp = p.h_eff * R / p.k_perp; nSens = 1;
     const fr = build1DRadialFVM(R, p.k_perp, p.h_eff, N);
     const fz = build1DCartFVM(H, p.k_para, 15.0, 15.0, N);
     const gr = new Float64Array(N), gz = new Float64Array(N), ones = new Float64Array(N);
@@ -997,64 +973,38 @@ function auditPackJS(p) {
     }
     const Agr = new Float64Array(N);
     for (let i = 0; i < N; i++) { gr[i] /= sgr; Agr[i] = fr.Avol[i] * gr[i]; gz[i] /= sgz; }
-
     const sr = matVecT(fr.Phi, N, Agr), sz = matVecT(fz.V, N, gz);
     const ur = matVecT(fr.Phi, N, fr.Avol), uz = matVecT(fz.V, N, ones);
-    const wfr = new Float64Array(N), wfz = new Float64Array(N);
-    const wur = new Float64Array(N), wuz = new Float64Array(N);
+    const wfr = new Float64Array(N), wfz = new Float64Array(N), wur = new Float64Array(N), wuz = new Float64Array(N);
     for (let i = 0; i < N; i++) {
       wfr[i] = fr.fR[i] * sr[i]; wfz[i] = fz.cMid[i] * sz[i];
       wur[i] = fr.fR[i] * ur[i]; wuz[i] = fz.cMid[i] * uz[i];
     }
-    const irF = activeIndices(wfr), izF = activeIndices(wfz);
-    const irU = activeIndices(wur), izU = activeIndices(wuz);
-
+    const irF = activeIndices(wfr), izF = activeIndices(wfz), irU = activeIndices(wur), izU = activeIndices(wuz);
     const mF = irF.length * izF.length, lamF = new Float64Array(mF), wtF = new Float64Array(mF);
     let ptr = 0;
-    for (const i of irF) for (const k of izF) {
-      lamF[ptr] = (fr.evals[i] + fz.evals[k]) / p.rho_cp;
-      wtF[ptr] = (wfr[i] * wfz[k]) / p.rho_cp; ptr++;
-    }
+    for (const i of irF) for (const k of izF) { lamF[ptr] = (fr.evals[i] + fz.evals[k]) / p.rho_cp; wtF[ptr] = (wfr[i] * wfz[k]) / p.rho_cp; ptr++; }
     const mU = irU.length * izU.length, lamU = new Float64Array(mU), wtU = new Float64Array(mU);
     ptr = 0;
-    for (const i of irU) for (const k of izU) {
-      lamU[ptr] = (fr.evals[i] + fz.evals[k]) / p.rho_cp;
-      wtU[ptr] = (wur[i] * wuz[k]) * (qNom / p.rho_cp); ptr++;
-    }
+    for (const i of irU) for (const k of izU) { lamU[ptr] = (fr.evals[i] + fz.evals[k]) / p.rho_cp; wtU[ptr] = (wur[i] * wuz[k]) * (qNom / p.rho_cp); ptr++; }
     for (let ti = 1; ti < Tlen; ti++) {
-      const tau = tGrid[ti];
-      let sSum = 0, ySum = 0;
-      for (let m = 0; m < mF; m++) {
-        const lm = lamF[m], lt = lm * tau;
-        sSum += wtF[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt));
-      }
-      for (let m = 0; m < mU; m++) {
-        const lm = lamU[m], lt = lm * tau;
-        ySum += wtU[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt));
-      }
+      const tau = tGrid[ti]; let sSum = 0, ySum = 0;
+      for (let m = 0; m < mF; m++) { const lm = lamF[m], lt = lm * tau; sSum += wtF[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt)); }
+      for (let m = 0; m < mU; m++) { const lm = lamU[m], lt = lm * tau; ySum += wtU[m] * (lt > 1e-10 ? -Math.expm1(-lt) / lm : tau * (1.0 - 0.5 * lt)); }
       S1[ti] = sSum; Y1[ti] = ySum;
     }
   }
 
-  // Exact 2x2 Woodbury Fisher information
   const invR = 1.0 / (p.sigma_T * p.sigma_T);
   let ss = 0, yy = 0, y1 = 0, sy = 0, s1 = 0;
-  for (let ti = 0; ti < Tlen; ti++) {
-    ss += S1[ti] * S1[ti];
-    yy += Y1[ti] * Y1[ti];
-    y1 += Y1[ti];
-    sy += S1[ti] * Y1[ti];
-    s1 += S1[ti];
-  }
+  for (let ti = 0; ti < Tlen; ti++) { ss += S1[ti]*S1[ti]; yy += Y1[ti]*Y1[ti]; y1 += Y1[ti]; sy += S1[ti]*Y1[ti]; s1 += S1[ti]; }
   const infoClean = nSens * invR * ss;
   const A00 = 1.0 / (nuisQ * nuisQ) + nSens * invR * yy;
   const A01 = nSens * invR * y1;
   const A11 = 1.0 / (nuisTinf * nuisTinf) + nSens * invR * Tlen;
   const b0 = nSens * invR * sy, b1 = nSens * invR * s1;
   const det = A00 * A11 - A01 * A01;
-  const x0 = (A11 * b0 - A01 * b1) / det;
-  const x1 = (-A01 * b0 + A00 * b1) / det;
-  const infoNuis = Math.max(1e-24, infoClean - (b0 * x0 + b1 * x1));
+  const infoNuis = Math.max(1e-24, infoClean - (b0 * ((A11*b0 - A01*b1)/det) + b1 * ((-A01*b0 + A00*b1)/det)));
 
   const zReq = normPPF(1.0 - P_FA) + normPPF(P_D);
   const PminClean = zReq / Math.sqrt(Math.max(infoClean, 1e-30));
@@ -1068,192 +1018,530 @@ function auditPackJS(p) {
   const PiClean = PminClean / Pcrit;
   const PiNuis = PminNuis / Pcrit;
   const surfRatio = 1.0 / (1.0 + 0.5 * Bi_perp);
-
   const getPhase = (bi, pi) => pi >= 1.0 ? "Phase III" : (bi >= 2.0 || pi >= 0.45 ? "Phase II" : "Phase I");
-  const phaseClean = getPhase(Bi_perp, PiClean);
-  const phaseNuis = getPhase(Bi_perp, PiNuis);
+
+  const useDrift = p.driftMode !== false;
+  const PminActive = useDrift ? PminNuis : PminClean;
+  const PiActive = useDrift ? PiNuis : PiClean;
+  const phaseActive = getPhase(Bi_perp, PiActive);
 
   return {
     Bi_perp, surfRatio, tauD, FoTau, PminClean, PminNuis, Pcrit, PiClean, PiNuis,
-    phaseClean, phaseNuis, h_eff: p.h_eff, a_mm: a * 1e3,
-    elapsedMs: performance.now() - t0
+    PminActive, PiActive, phaseClean: getPhase(Bi_perp, PiClean), phaseNuis: getPhase(Bi_perp, PiNuis), phaseActive,
+    h_eff: p.h_eff, a_mm: a * 1e3, elapsedMs: performance.now() - t0
   };
 }
 
 // ============================================================================
-// 2. PRESETS & 22-CELL REFERENCE DESIGN MAP (verbatim from 03 JSON)
+// 2. ZERO-CDN ISO/IEC 18004 PURE-JS QR CODE GENERATOR (Versions 1..7, Level L)
+// ============================================================================
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  const gfMul = (a, b) => (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+
+  function rsGenPoly(deg) {
+    let poly = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const r = GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], r); }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsRemainder(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const rem = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+      rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+    }
+    return rem;
+  }
+  // Level L specs for V1..V7: [ver, size, totalDataCW, ecPerBlock, numBlocks, alignCoords]
+  const SPECS = [
+    [1, 21, 19,  7, 1, []],
+    [2, 25, 34, 10, 1, [6, 18]],
+    [3, 29, 55, 15, 1, [6, 22]],
+    [4, 33, 80, 20, 1, [6, 26]],
+    [5, 37, 108, 26, 1, [6, 30]],
+    [6, 41, 136, 18, 2, [6, 34]],
+    [7, 45, 156, 20, 2, [6, 22, 38]]
+  ];
+  const VER7_INFO = 0x07C94; // 18-bit BCH for version 7
+  const FMT_L_MASK0 = 0x77C4; // Format info for EC Level L (01) + Mask 0 (000)
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let spec = SPECS.find(s => bytes.length <= s[2] - 2);
+    if (!spec) {
+      const shortBytes = bytes.slice(0, 150);
+      bytes.length = 0; bytes.push(...shortBytes);
+      spec = SPECS[SPECS.length - 1];
+    }
+    const [ver, sz, dataCW, ecPerBlk, nBlks, align] = spec;
+    // Bit stream: 0100 (byte mode) + 8-bit len + bytes + terminator + pad
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    for (const b of bytes) pushBits(b, 8);
+    pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let k = 0; k < 8; k++) v = (v << 1) | bits[i + k];
+      cw.push(v);
+    }
+    let padIdx = 0;
+    while (cw.length < dataCW) cw.push((padIdx++ % 2 === 0) ? 0xEC : 0x11);
+
+    // Split blocks & interleave
+    const blkSize = dataCW / nBlks;
+    const dataBlks = [], ecBlks = [];
+    for (let b = 0; b < nBlks; b++) {
+      const slice = cw.slice(b * blkSize, (b + 1) * blkSize);
+      dataBlks.push(slice);
+      ecBlks.push(rsRemainder(slice, ecPerBlk));
+    }
+    const allCW = [];
+    for (let i = 0; i < blkSize; i++) for (let b = 0; b < nBlks; b++) allCW.push(dataBlks[b][i]);
+    for (let i = 0; i < ecPerBlk; i++) for (let b = 0; b < nBlks; b++) allCW.push(ecBlks[b][i]);
+
+    const mat = Array.from({ length: sz }, () => new Int8Array(sz)); // 0 empty, 1 dark, -1 light
+    const isFunc = Array.from({ length: sz }, () => new Uint8Array(sz));
+    const setF = (r, c, dark) => { if (r >= 0 && c >= 0 && r < sz && c < sz) { mat[r][c] = dark ? 1 : -1; isFunc[r][c] = 1; } };
+
+    // Finder patterns + separators
+    const drawFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const dark = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        setF(r0 + r, c0 + c, dark);
+      }
+    };
+    drawFinder(0, 0); drawFinder(0, sz - 7); drawFinder(sz - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < sz - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+
+    // Alignment patterns
+    for (const r of align) for (const c of align) {
+      if ((r === 6 && c === 6) || (r === 6 && c === sz - 7) || (r === sz - 7 && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+    }
+
+    // Reserve format & dark module
+    setF(sz - 8, 8, true);
+    for (let i = 0; i < 9; i++) { if (i !== 6) { setF(8, i, false); setF(i, 8, false); } }
+    for (let i = 0; i < 8; i++) { setF(8, sz - 1 - i, false); setF(sz - 1 - i, 8, false); }
+
+    // Version 7 info blocks
+    if (ver === 7) {
+      for (let i = 0; i < 18; i++) {
+        const bit = ((VER7_INFO >> i) & 1) === 1;
+        const a = Math.floor(i / 3), b = sz - 11 + (i % 3);
+        setF(a, b, bit); setF(b, a, bit);
+      }
+    }
+
+    // Place data bits with mask 0 ((r + c) % 2 === 0)
+    let bitPos = 0, up = true;
+    for (let right = sz - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < sz; vert++) {
+        const r = up ? sz - 1 - vert : vert;
+        for (let lr = 0; lr < 2; lr++) {
+          const c = right - lr;
+          if (!isFunc[r][c]) {
+            const cwIdx = bitPos >> 3, bIdx = 7 - (bitPos & 7);
+            const rawBit = cwIdx < allCW.length ? ((allCW[cwIdx] >> bIdx) & 1) : 0;
+            const masked = rawBit ^ (((r + c) % 2 === 0) ? 1 : 0);
+            mat[r][c] = masked ? 1 : -1;
+            bitPos++;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    // Write format info (EC L + Mask 0)
+    for (let i = 0; i <= 5; i++) setF(8, i, ((FMT_L_MASK0 >> (14 - i)) & 1) === 1);
+    setF(8, 7, ((FMT_L_MASK0 >> 8) & 1) === 1);
+    setF(8, 8, ((FMT_L_MASK0 >> 7) & 1) === 1);
+    setF(7, 8, ((FMT_L_MASK0 >> 6) & 1) === 1);
+    for (let i = 0; i <= 5; i++) setF(5 - i, 8, ((FMT_L_MASK0 >> (5 - i)) & 1) === 1);
+    for (let i = 0; i < 8; i++) setF(8, sz - 8 + i, ((FMT_L_MASK0 >> (7 - i)) & 1) === 1);
+    for (let i = 0; i < 7; i++) setF(sz - 1 - i, 8, ((FMT_L_MASK0 >> (14 - i)) & 1) === 1);
+
+    return { sz, mat };
+  }
+
+  function toSVGGroup(text, x0, y0, boxSize) {
+    const { sz, mat } = encode(text);
+    const quiet = 2;
+    const mod = boxSize / (sz + 2 * quiet);
+    let d = "";
+    for (let r = 0; r < sz; r++) {
+      for (let c = 0; c < sz; c++) {
+        if (mat[r][c] === 1) {
+          const rx = (x0 + (c + quiet) * mod).toFixed(2);
+          const ry = (y0 + (r + quiet) * mod).toFixed(2);
+          const w = (mod + 0.08).toFixed(2);
+          d += `M${rx},${ry}h${w}v${w}h-${w}z`;
+        }
+      }
+    }
+    return `<rect x="${x0}" y="${y0}" width="${boxSize}" height="${boxSize}" rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/><path d="${d}" fill="#0f172a"/>`;
+  }
+  return { encode, toSVGGroup };
+})();
+
+// ============================================================================
+// 3. PRESETS & 22-CELL REFERENCE DESIGN MAP (EXACT TABLE S2 PARITY)
 // ============================================================================
 const PRESETS = {
-  "21700":          { form:"cyl", R_mm:10.5, H_mm:70, k_perp:0.80, k_para:25, rho_cp:2.50, h_eff:60,   T2_C:126.3, label:"LG M50 21700" },
-  "blade138":       { form:"box", Lx_mm:13.5, Ly_mm:960, Lz_mm:90, k_perp:0.75, k_para:20, rho_cp:2.20, h_eff:350, T2_C:198.4, label:"BYD Blade 138 Ah" },
-  "4680":           { form:"cyl", R_mm:23.0, H_mm:80, k_perp:0.90, k_para:28, rho_cp:2.60, h_eff:250,  T2_C:126.3, label:"Tesla 4680" },
-  "4680-immersion": { form:"cyl", R_mm:23.0, H_mm:80, k_perp:0.90, k_para:28, rho_cp:2.60, h_eff:1200, T2_C:126.3, label:"4680 Immersion" },
-  "280ah-air":      { form:"box", Lx_mm:71.0, Ly_mm:173, Lz_mm:207, k_perp:0.80, k_para:22, rho_cp:2.20, h_eff:15,  T2_C:198.4, label:"EVE 280 Ah Air" },
-  "280ah-liquid":   { form:"box", Lx_mm:71.0, Ly_mm:173, Lz_mm:207, k_perp:0.80, k_para:22, rho_cp:2.20, h_eff:400, T2_C:198.4, label:"EVE 280 Ah Liquid" },
-  "314ah":          { form:"box", Lx_mm:71.0, Ly_mm:174, Lz_mm:207, k_perp:0.78, k_para:22, rho_cp:2.20, h_eff:800, T2_C:198.4, label:"CATL 314 Ah BESS" },
-  "587ah":          { form:"box", Lx_mm:95.0, Ly_mm:200, Lz_mm:260, k_perp:0.75, k_para:22, rho_cp:2.20, h_eff:800, T2_C:198.4, label:"Next-Gen 587 Ah" },
-  "100ah-ssb":      { form:"box", Lx_mm:45.0, Ly_mm:160, Lz_mm:200, k_perp:0.55, k_para:18, rho_cp:2.50, h_eff:600, T2_C:138.8, label:"Thick 100 Ah SSB" }
+  "21700":          { form:"cyl", R_mm:10.5, H_mm:70,  k_perp:0.80, k_para:25, rho_cp:2.50, h_eff:60,   T2_C:126.3, chem:"NMC811", label:"LG M50 21700 (Air)" },
+  "blade138":       { form:"box", Lx_mm:13.5, Ly_mm:960, Lz_mm:90,  k_perp:0.75, k_para:20, rho_cp:2.20, h_eff:350, T2_C:198.4, chem:"LFP",    label:"BYD Blade 138 Ah (Liquid)" },
+  "4680":           { form:"cyl", R_mm:23.0, H_mm:80,  k_perp:0.90, k_para:28, rho_cp:2.60, h_eff:250,  T2_C:126.3, chem:"NMC811", label:"Tesla 4680 Tabless (Liquid)" },
+  "4680-immersion": { form:"cyl", R_mm:23.0, H_mm:80,  k_perp:0.90, k_para:28, rho_cp:2.60, h_eff:1200, T2_C:126.3, chem:"NMC811", label:"Tesla 4680 (Immersion)" },
+  "280ah-air":      { form:"box", Lx_mm:71.0, Ly_mm:173, Lz_mm:207, k_perp:0.80, k_para:22, rho_cp:2.20, h_eff:15,  T2_C:198.4, chem:"LFP",    label:"EVE LF280K 280 Ah (Air)" },
+  "280ah-liquid":   { form:"box", Lx_mm:71.0, Ly_mm:173, Lz_mm:207, k_perp:0.80, k_para:22, rho_cp:2.20, h_eff:400, T2_C:198.4, chem:"LFP",    label:"EVE LF280K 280 Ah (Liquid)" },
+  "314ah":          { form:"box", Lx_mm:71.0, Ly_mm:174, Lz_mm:207, k_perp:0.78, k_para:22, rho_cp:2.20, h_eff:800, T2_C:198.4, chem:"LFP",    label:"CATL 314 Ah BESS (Liquid)" },
+  "587ah":          { form:"box", Lx_mm:95.0, Ly_mm:200, Lz_mm:260, k_perp:0.75, k_para:22, rho_cp:2.20, h_eff:800, T2_C:198.4, chem:"LFP",    label:"Next-Gen 587 Ah BESS" },
+  "100ah-ssb":      { form:"box", Lx_mm:45.0, Ly_mm:160, Lz_mm:200, k_perp:0.55, k_para:18, rho_cp:2.50, h_eff:600, T2_C:138.8, chem:"SSB",    label:"Thick 100 Ah Solid-State" }
 };
 
+// Exact 7 Phase I / 9 Phase II / 6 Phase III from Table S2
 const REF_22 = [
-  { n:"Sony VTC6A (18650)", Bi:0.265, Fo:1.312, Pi:0.013, ph:"Phase I", lbl:"18650" },
-  { n:"LG M50 (21700)", Bi:0.788, Fo:0.871, Pi:0.027, ph:"Phase I", lbl:"21700" },
-  { n:"Kokam 20Ah Pouch", Bi:0.132, Fo:7.882, Pi:0.005, ph:"Phase I", lbl:"20 Ah pouch" },
-  { n:"EV Pouch 60Ah", Bi:1.333, Fo:3.125, Pi:0.014, ph:"Phase I" },
-  { n:"UPV 35Ah SSB (Air)", Bi:0.061, Fo:3.864, Pi:0.007, ph:"Phase I" },
-  { n:"Kokam 46Ah EV Pouch", Bi:0.882, Fo:4.435, Pi:0.008, ph:"Phase I" },
-  { n:"18650 Na-ion SIB", Bi:0.450, Fo:1.288, Pi:0.010, ph:"Phase I" },
-  { n:"BYD Blade 138Ah (LFP)", Bi:3.150, Fo:2.244, Pi:0.018, ph:"Phase II", lbl:"Blade 138 Ah" },
-  { n:"UPV 35Ah SSB (Liq.)", Bi:3.667, Fo:3.864, Pi:0.016, ph:"Phase II" },
-  { n:"CALB 58Ah Prismatic", Bi:3.971, Fo:0.608, Pi:0.107, ph:"Phase II" },
-  { n:"SDI 37Ah Prismatic", Bi:3.897, Fo:0.631, Pi:0.099, ph:"Phase II" },
-  { n:"Tesla 4680 (Tabless)", Bi:6.389, Fo:0.196, Pi:0.527, ph:"Phase II", lbl:"4680" },
-  { n:"4680 LFP Liq.", Bi:7.188, Fo:0.193, Pi:0.323, ph:"Phase II" },
-  { n:"CATL/EVE 100Ah Prism.", Bi:6.750, Fo:0.337, Pi:0.207, ph:"Phase II" },
-  { n:"eVTOL 40Ah Pouch", Bi:6.588, Fo:2.168, Pi:0.044, ph:"Phase II" },
-  { n:"eVTOL Immersion 50Ah", Bi:18.82, Fo:1.660, Pi:0.137, ph:"Phase II" },
-  { n:"Tesla 4680 (Immersion)", Bi:30.67, Fo:0.196, Pi:1.854, ph:"Phase III", lbl:"4680 imm." },
-  { n:"EVE 280Ah (Air)", Bi:0.666, Fo:0.0866, Pi:3.15, ph:"Phase III", lbl:"280 Ah Air" },
-  { n:"EVE 280Ah (Liquid)", Bi:17.75, Fo:0.0866, Pi:9.31, ph:"Phase III", lbl:"280 Ah Liq.", dy:18 },
-  { n:"Thick 100Ah SSB", Bi:24.55, Fo:0.1304, Pi:4.26, ph:"Phase III", lbl:"100 Ah SSB", dx:-24, dy:4 },
-  { n:"CATL 314Ah BESS", Bi:36.41, Fo:0.0844, Pi:17.34, ph:"Phase III", lbl:"314 Ah" },
-  { n:"Next-Gen 587Ah BESS", Bi:50.67, Fo:0.0453, Pi:394.5, ph:"Phase III", lbl:"587 Ah" }
+  { n:"Sony VTC6A (18650)", Bi:0.265, Fo:1.312, Pi:0.01, PiN:0.05, ph:"Phase I", lbl:"18650" },
+  { n:"LG M50 (21700)", Bi:0.788, Fo:0.871, Pi:0.03, PiN:0.08, ph:"Phase I", lbl:"21700" },
+  { n:"Kokam 20Ah Pouch", Bi:0.132, Fo:7.882, Pi:0.01, PiN:0.03, ph:"Phase I", lbl:"20 Ah pouch" },
+  { n:"EV Pouch 60Ah (200 W/m²K)", Bi:1.333, Fo:3.125, Pi:0.01, PiN:0.07, ph:"Phase I" },
+  { n:"UPV 35Ah SSB (Air)", Bi:0.061, Fo:3.864, Pi:0.01, PiN:0.06, ph:"Phase I" },
+  { n:"Kokam 46Ah EV Pouch", Bi:0.882, Fo:4.435, Pi:0.01, PiN:0.05, ph:"Phase I" },
+  { n:"18650 Na-ion SIB", Bi:0.450, Fo:1.288, Pi:0.01, PiN:0.04, ph:"Phase I" },
+  { n:"BYD Blade 138Ah (LFP)", Bi:3.150, Fo:2.244, Pi:0.02, PiN:0.07, ph:"Phase II", lbl:"Blade 138 Ah" },
+  { n:"UPV 35Ah SSB (Liq.)", Bi:3.667, Fo:3.864, Pi:0.02, PiN:0.09, ph:"Phase II" },
+  { n:"CALB 58Ah Prismatic", Bi:3.971, Fo:0.608, Pi:0.11, PiN:0.30, ph:"Phase II" },
+  { n:"SDI 37Ah Prismatic", Bi:3.897, Fo:0.631, Pi:0.10, PiN:0.27, ph:"Phase II" },
+  { n:"Tesla 4680 (Tabless)", Bi:6.389, Fo:0.196, Pi:0.53, PiN:0.85, ph:"Phase II", lbl:"4680" },
+  { n:"4680 LFP (Side Liq.)", Bi:7.188, Fo:0.193, Pi:0.32, PiN:0.52, ph:"Phase II" },
+  { n:"CATL/EVE 100Ah Prism.", Bi:6.750, Fo:0.337, Pi:0.21, PiN:0.45, ph:"Phase II" },
+  { n:"eVTOL 40Ah Pouch", Bi:6.588, Fo:2.168, Pi:0.04, PiN:0.20, ph:"Phase II" },
+  { n:"eVTOL Immersion 50Ah", Bi:18.82, Fo:1.660, Pi:0.14, PiN:0.56, ph:"Phase II" },
+  { n:"Tesla 4680 (Immersion)", Bi:30.67, Fo:0.196, Pi:1.85, PiN:2.77, ph:"Phase III", lbl:"4680 imm.", dy:-11 },
+  { n:"EVE 280Ah (Air)", Bi:0.666, Fo:0.0866, Pi:3.15, PiN:6.91, ph:"Phase III", lbl:"280 Ah Air" },
+  { n:"EVE 280Ah (Liquid)", Bi:17.75, Fo:0.0866, Pi:9.31, PiN:13.22, ph:"Phase III", lbl:"280 Ah Liq.", dy:18 },
+  { n:"Thick 100Ah SSB", Bi:24.55, Fo:0.1304, Pi:4.26, PiN:6.29, ph:"Phase III", lbl:"100 Ah SSB", dx:-28, dy:4 },
+  { n:"CATL 314Ah BESS", Bi:36.41, Fo:0.0844, Pi:17.3, PiN:22.8, ph:"Phase III", lbl:"314 Ah" },
+  { n:"Next-Gen 587Ah BESS", Bi:50.67, Fo:0.0453, Pi:394, PiN:472, ph:"Phase III", lbl:"587 Ah" }
 ];
 
 // ============================================================================
-// 3. BILINGUAL I18N
+// 4. BILINGUAL I18N (ZERO RAW UNDERSCORES — HTML SUBSCRIPTS EVERYWHERE)
 // ============================================================================
 const I18N = {
   en: {
     title: "Battery Thermal Observability Auditor",
-    subtitle: "1-Second 3D Physical Limits Screen — Companion Tool to \"Physical limits of thermal sensing in large-format batteries\"",
-    presets: "Presets:", paramsTitle: "Cell & Cooling Parameters",
-    secGeom: "1. Cell Geometry", formBox: "Prismatic / Pouch", formCyl: "Cylindrical",
-    lblLx: "Thickness Lx (mm)", lblLy: "Width Ly (mm)", lblLz: "Height Lz (mm)",
-    lblR: "Radius R (mm)", lblH: "Height H (mm)",
-    secCool: "2. Cooling Stack & Jellyroll", coolDirect: "Direct h_eff", coolStack: "h_cool + TIM + R_cont",
-    lblHeff: "Effective cooling h_eff (W/m²K)", lblHcool: "Coolant h_cool (W/m²K)",
-    lblTtim: "TIM pad thickness (mm)", lblKtim: "TIM k_TIM (W/mK)", lblRcont: "Contact R_cont (10⁻⁴ m²K/W)",
-    lblKperp: "Through-plane k⊥ (W/mK)", lblKpara: "In-plane k∥ (W/mK)", lblRhocp: "Heat capacity ρcp (MJ/m³K)",
-    secSafety: "3. Chemistry & BMS Window", lblT2: "ARC runaway trigger T2 (°C)", lblTau: "Warning horizon τ (s)", lblSig: "Sensor noise σ_T (°C)",
-    kpiBi: "Lock 1: Biot Bi⊥", kpiFo: "Lock 2: Fourier Fo_τ", kpiP: "P_min / P_crit (W)", kpiPi: "Safety Ratio Π_fault",
-    mapTitle: "Live Universal Design Map — Your Pack vs 22 Commercial & Next-Gen Cells",
-    mapHint: "Hover any cell • Gold star = your pack",
-    rx1Title: "1. Surface Thermistors", rx2Title: "2. Core Thermometry (EIS)", rx3Title: "3. Pinpoint Short Bypass",
-    btnCopy: "Copy CLI", btnJson: "Export JSON", lawsLbl: "Governing Physical Laws:",
-    footerNote: "100% client-side 3D FVM solver • Exact parity with audit_battery_pack.py"
+    btnCite: "Cite", btnExportCard: "Export Audit Card",
+    paramsTitle: "Cell & Cooling Setup", lblPreset: "Commercial & Next-Gen Preset",
+    formBox: "Prismatic / Pouch", formCyl: "Cylindrical",
+    lblThick: "Cell Thickness L<sub>x</sub> (mm)", lblDiam: "Cylinder Diameter D (mm)",
+    lblHeff: "Effective Cooling h<sub>eff</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)",
+    lblChem: "Chemistry ARC Trigger T<sub>2</sub>",
+    advTitle: "Advanced thermal properties &amp; cooling stack",
+    advGeom: "Footprint &amp; Height", lblLy: "Width L<sub>y</sub> (mm)", lblLz: "Height L<sub>z</sub> (mm)", lblH: "Cylinder Height H (mm)",
+    advStack: "Cooling Stack Calculator", coolDirect: "Direct h<sub>eff</sub>", coolStack: "Coolant + TIM + Contact",
+    lblHcool: "Coolant h<sub>cool</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)", lblTtim: "TIM thickness t<sub>TIM</sub> (mm)",
+    lblKtim: "TIM k<sub>TIM</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)", lblRcont: "Contact R<sub>cont</sub> (10<sup>&minus;4</sup> m<sup>2</sup> K W<sup>&minus;1</sup>)",
+    advMat: "Anisotropic Jellyroll Properties",
+    lblKperp: "Through-plane k<sub>&perp;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)", lblKpara: "In-plane k<sub>&parallel;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)",
+    lblRhocp: "Heat capacity &rho;c<sub>p</sub> (MJ m<sup>&minus;3</sup> K<sup>&minus;1</sup>)",
+    advBms: "BMS &amp; Fault Protocol", lblT2: "Custom ARC T<sub>2</sub> (&deg;C)",
+    lblTau: "Warning window &tau; (s)", lblSig: "Sensor noise &sigma;<sub>T</sub> (&deg;C)", lblR0: "Defect radius r<sub>0</sub> (mm)",
+    lblDrift: "Include pack drift (&plusmn;15% heating, &plusmn;0.5 &deg;C ambient)",
+    btnPinA: "Pin Baseline A", btnPinnedA: "Pinned A (Click to Update)", btnShare: "Copy Share Link", btnCardSm: "Audit Card", btnClearAB: "Clear A/B",
+    mapTitle: "Universal (Bi<sub>&perp;</sub>, Fo, &Pi;<sub>fault</sub>) Design Map — Your Pack vs 22 Reference Cells",
+    legP1: "Phase I (7)", legP2: "Phase II (9)", legP3: "Phase III (6)", legStar: "Your pack",
+    tabDiag: "Physical Diagnostics", tabRules: "BMS Co-Design Rules", tabRepro: "Reproduce &amp; Governing Laws",
+    scBiLbl: "Lock 1 &middot; Biot Number Bi<sub>&perp;</sub>", scFoLbl: "Lock 2 &middot; Fourier Number Fo<sub>&tau;</sub>",
+    scPLbl: "Fault Power Ceiling P<sub>min</sub> / P<sub>crit</sub>", scEisLbl: "Bulk EIS Quasi-Steady Window",
+    rx1Title: "Placement &amp; Symmetry", rx2Title: "Core Tracking via Bulk EIS", rx3Title: "Pinpoint Short Bypass",
+    btnCopyCli: "Copy CLI", btnJson: "Download JSON",
+    law1T: "1. Cooling Boundary Lock (Theorem 1)",
+    law1N: "Holds asymptotically at strongly cooled monitored boundaries under fixed noise; Bi<sub>&perp;</sub> = 2 removes 75% of steady boundary Fisher information.",
+    law2T: "2. Diffusive Thickness Wall (Theorem 2)",
+    law2N: "Exact 1D short-time step-fault GLRT scaling (Fo<sub>&tau;</sub> &ll; 1): scales as Fo<sub>&tau;</sub><sup>&minus;5/2</sup> at fixed half-thickness a, and Fo<sub>&tau;</sub><sup>&minus;3/2</sup> at fixed window &tau;.",
+    law3T: "3. Cooling-Invariant Bulk EIS Closure (Theorem 4)",
+    law3N: "Exact cancellation of h, k<sub>&perp;</sub>, and q in the step-heating quasi-steady window (Fo &ge; 0.8, &lt;0.8% transient error).",
+    law4T: "4. Unified Finite-Domain Safety Ratio",
+    law4N: "Both P<sub>min</sub> and P<sub>crit</sub> share the identical finite-domain Robin 3D FVM geometry, defect radius r<sub>0</sub>, and ARC trigger T<sub>2</sub>.",
+    citeTitle: "Cite This Work &amp; Audit Tool", citePlainLbl: "Plain-text reference:", copyPlain: "Copy Plain Text", copyBib: "Copy BibTeX",
+    cardModalTitle: "1-Page 16:9 Engineering Audit Report Card",
+    cardModalHint: "3200 &times; 1800 px Retina PNG (slides &amp; design reviews) or crisp A4 Landscape PDF via browser print.",
+    btnPrintPdf: "Print / Save PDF", btnDownloadPng: "Download 16:9 PNG (3200&times;1800)"
   },
   zh: {
     title: "大电池热感知物理极限审计工具",
-    subtitle: "1 秒三维传热可观性筛查 — 《大尺寸电池热感知物理极限》论文官方交互配套工具",
-    presets: "明星电芯预设：", paramsTitle: "电芯与散热参数",
-    secGeom: "1. 电芯几何尺寸", formBox: "方形 / 软包", formCyl: "圆柱电芯",
-    lblLx: "厚度 Lx (mm)", lblLy: "宽度 Ly (mm)", lblLz: "高度 Lz (mm)",
-    lblR: "半径 R (mm)", lblH: "高度 H (mm)",
-    secCool: "2. 散热栈与卷芯物性", coolDirect: "直接设 h_eff", coolStack: "冷板 + TIM + 接触热阻",
-    lblHeff: "等效散热系数 h_eff (W/m²K)", lblHcool: "冷却液对流 h_cool (W/m²K)",
-    lblTtim: "导热垫厚度 t_TIM (mm)", lblKtim: "导热垫导热率 k_TIM (W/mK)", lblRcont: "接触热阻 R_cont (10⁻⁴ m²K/W)",
-    lblKperp: "穿面导热率 k⊥ (W/mK)", lblKpara: "面内导热率 k∥ (W/mK)", lblRhocp: "体积热容 ρcp (MJ/m³K)",
-    secSafety: "3. 化学体系与预警窗口", lblT2: "ARC 失控触发温度 T2 (°C)", lblTau: "BMS 预警窗口 τ (s)", lblSig: "测温噪声 σ_T (°C)",
-    kpiBi: "物理锁 1：毕奥数 Bi⊥", kpiFo: "物理锁 2：傅里叶数 Fo_τ", kpiP: "最小检出 / 临界功率 (W)", kpiPi: "总安全判据 Π_fault",
-    mapTitle: "实时通用设计相图 — 你的电池 vs 22 款商用与下一代电芯",
-    mapHint: "悬停查看详情 • 金色五角星 = 当前设计",
-    rx1Title: "1. 壳表热敏电阻", rx2Title: "2. 芯温追踪（体积 EIS）", rx3Title: "3. 局部内短路非热旁路",
-    btnCopy: "复制命令行", btnJson: "导出 JSON", lawsLbl: "四大核心物理律：",
-    footerNote: "100% 浏览器本地 3D 有限体积求解 • 与 audit_battery_pack.py 数值精确一致"
+    btnCite: "引用", btnExportCard: "导出审计报告卡",
+    paramsTitle: "电芯与散热配置", lblPreset: "商用与下一代电芯预设",
+    formBox: "方形 / 软包", formCyl: "圆柱电芯",
+    lblThick: "电芯厚度 L<sub>x</sub> (mm)", lblDiam: "圆柱直径 D (mm)",
+    lblHeff: "等效散热系数 h<sub>eff</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)",
+    lblChem: "化学体系 ARC 失控触发温度 T<sub>2</sub>",
+    advTitle: "高级热物性与散热栈参数",
+    advGeom: "面内尺寸与高度", lblLy: "宽度 L<sub>y</sub> (mm)", lblLz: "高度 L<sub>z</sub> (mm)", lblH: "圆柱高度 H (mm)",
+    advStack: "散热栈串联热阻计算", coolDirect: "直接设 h<sub>eff</sub>", coolStack: "冷却液 + 导热垫 + 接触热阻",
+    lblHcool: "冷却液对流 h<sub>cool</sub> (W m<sup>&minus;2</sup> K<sup>&minus;1</sup>)", lblTtim: "导热垫厚度 t<sub>TIM</sub> (mm)",
+    lblKtim: "导热垫导热率 k<sub>TIM</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)", lblRcont: "接触热阻 R<sub>cont</sub> (10<sup>&minus;4</sup> m<sup>2</sup> K W<sup>&minus;1</sup>)",
+    advMat: "各向异性卷芯热物性",
+    lblKperp: "穿面导热率 k<sub>&perp;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)", lblKpara: "面内导热率 k<sub>&parallel;</sub> (W m<sup>&minus;1</sup> K<sup>&minus;1</sup>)",
+    lblRhocp: "体积热容 &rho;c<sub>p</sub> (MJ m<sup>&minus;3</sup> K<sup>&minus;1</sup>)",
+    advBms: "BMS 预警与故障协议", lblT2: "自定义 ARC 阈值 T<sub>2</sub> (&deg;C)",
+    lblTau: "预警时间窗口 &tau; (s)", lblSig: "测温噪声 &sigma;<sub>T</sub> (&deg;C)", lblR0: "短路源半径 r<sub>0</sub> (mm)",
+    lblDrift: "计入真实包级漂移（&plusmn;15% 产热，&plusmn;0.5 &deg;C 环温）",
+    btnPinA: "固定对比基准 A", btnPinnedA: "已固定 A（点此更新）", btnShare: "复制分享链接", btnCardSm: "审计卡片", btnClearAB: "清除 A/B",
+    mapTitle: "通用 (Bi<sub>&perp;</sub>, Fo, &Pi;<sub>fault</sub>) 设计相图 — 当前设计 vs 22 款参考电芯",
+    legP1: "Phase I 可观 (7)", legP2: "Phase II 过渡 (9)", legP3: "Phase III 致盲 (6)", legStar: "当前设计",
+    tabDiag: "物理诊断指标", tabRules: "BMS 协同设计建议", tabRepro: "复现与控制物理律",
+    scBiLbl: "物理锁 1 &middot; 毕奥数 Bi<sub>&perp;</sub>", scFoLbl: "物理锁 2 &middot; 傅里叶数 Fo<sub>&tau;</sub>",
+    scPLbl: "最小可检 / 失控临界功率 P<sub>min</sub> / P<sub>crit</sub>", scEisLbl: "体积 EIS 准稳态窗口",
+    rx1Title: "测温点布设与对称消偏", rx2Title: "体积 EIS 无参芯温追踪", rx3Title: "局部内短路非热旁路",
+    btnCopyCli: "复制命令行", btnJson: "下载 JSON",
+    law1T: "1. 强冷却边界锁（定理 1）",
+    law1N: "在固定噪声与强冷却监测边界上渐近成立；Bi<sub>&perp;</sub> = 2 时稳态边界费舍尔信息即损失 75%。",
+    law2T: "2. 慢扩散厚度墙（定理 2）",
+    law2N: "精确一维短时阶跃故障 GLRT 标度（Fo<sub>&tau;</sub> &ll; 1）：固定半厚 a 按 Fo<sub>&tau;</sub><sup>&minus;5/2</sup>，固定窗口 &tau; 按 Fo<sub>&tau;</sub><sup>&minus;3/2</sup>。",
+    law3T: "3. 冷却无关体积 EIS 闭合律（定理 4）",
+    law3N: "在阶跃加热准稳态窗口（Fo &ge; 0.8，瞬态误差 &lt;0.8%）内精确抵消 h、k<sub>&perp;</sub> 与产热率 q。",
+    law4T: "4. 统一有限域安全可观比",
+    law4N: "P<sub>min</sub> 与 P<sub>crit</sub> 在完全相同的有限域 Robin 三维有限体积几何、半径 r<sub>0</sub> 与 ARC 触发温度 T<sub>2</sub> 下闭合。",
+    citeTitle: "引用本论文与交互审计工具", citePlainLbl: "纯文本引用：", copyPlain: "复制文本引用", copyBib: "复制 BibTeX",
+    cardModalTitle: "单页 16:9 工程审计报告卡",
+    cardModalHint: "支持一键导出 3200 &times; 1800 视网膜级 PNG（直接贴入汇报 PPT），或打印为 A4 横版矢量 PDF。",
+    btnPrintPdf: "打印 / 导出 PDF", btnDownloadPng: "下载 16:9 高清 PNG (3200&times;1800)"
   }
 };
 
-let LANG = "en", FORM = "box", COOL_MODE = "direct", LAST_RES = null, LAST_PARAMS = null;
+// ============================================================================
+// 5. STATE, LOG-SLIDER SYNC, RAF THROTTLING & URL DEEP-LINKING
+// ============================================================================
+let LANG = "en", FORM = "box", COOL_MODE = "direct", ACTIVE_PRESET = "280ah-liquid", ACTIVE_CHEM = "LFP";
+let LAST_PARAMS = null, LAST_RES = null, BASELINE_A = null;
+let rafPending = false;
+
+const fmtP = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1);
+const fmtPi = v => v >= 100 ? Math.round(v).toString() : (v >= 10 ? v.toFixed(2) : v.toFixed(2));
+const escXml = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function scheduleAudit() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; runAudit(); });
+}
 
 function setLang(l) {
   LANG = l;
+  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
   document.getElementById("btnEn").classList.toggle("active", l === "en");
   document.getElementById("btnZh").classList.toggle("active", l === "zh");
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
-    if (I18N[l][k]) el.textContent = I18N[l][k];
+    if (I18N[l][k]) el.innerHTML = I18N[l][k];
   });
+  updatePinButtonText();
   runAudit();
 }
 
-function setForm(f) {
+function setForm(f, silent) {
   FORM = f;
   document.getElementById("formBox").classList.toggle("active", f === "box");
   document.getElementById("formCyl").classList.toggle("active", f === "cyl");
-  document.getElementById("boxInputs").style.display = f === "box" ? "" : "none";
-  document.getElementById("cylInputs").style.display = f === "cyl" ? "" : "none";
-  runAudit();
+  document.getElementById("boxThickGroup").style.display = f === "box" ? "" : "none";
+  document.getElementById("cylDiamGroup").style.display = f === "cyl" ? "" : "none";
+  document.getElementById("boxFootprint").style.display = f === "box" ? "" : "none";
+  document.getElementById("cylHeight").style.display = f === "cyl" ? "" : "none";
+  if (!silent) { ACTIVE_PRESET = "custom"; scheduleAudit(); }
 }
 
-function setCoolMode(m) {
+function setCoolMode(m, silent) {
   COOL_MODE = m;
   document.getElementById("coolDirect").classList.toggle("active", m === "direct");
   document.getElementById("coolStack").classList.toggle("active", m === "stack");
-  document.getElementById("coolDirectBox").style.display = m === "direct" ? "" : "none";
-  document.getElementById("coolStackBox").style.display = m === "stack" ? "" : "none";
-  runAudit();
+  document.getElementById("coolStackInputs").style.display = m === "stack" ? "" : "none";
+  if (!silent) scheduleAudit();
 }
 
-function setVal(id, v) {
-  document.getElementById("num" + id).value = v;
-  const r = document.getElementById("rng" + id);
-  if (r) r.value = Math.min(Math.max(v, parseFloat(r.min)), parseFloat(r.max));
+function selectChem(name, t2, silent) {
+  ACTIVE_CHEM = name;
+  document.querySelectorAll(".chem-chip").forEach(b => b.classList.toggle("active", b.dataset.chem === name));
+  document.getElementById("numT2").value = t2;
+  document.getElementById("chemT2Readout").textContent = `${t2.toFixed(1)} °C`;
+  if (!silent) { ACTIVE_PRESET = "custom"; scheduleAudit(); }
 }
-function setT2(v) { setVal("T2", v); runAudit(); }
 
-function applyPreset(key) {
+function syncHeffToLog(h) {
+  const clamped = Math.min(Math.max(h, 10), 2500);
+  document.getElementById("rngHeffLog").value = Math.log10(clamped).toFixed(4);
+}
+
+function applyPreset(key, silent) {
   const c = PRESETS[key];
   if (!c) return;
-  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("selected", b.dataset.preset === key));
-  setForm(c.form);
-  setCoolMode("direct");
-  if (c.form === "box") { setVal("Lx", c.Lx_mm); setVal("Ly", c.Ly_mm); setVal("Lz", c.Lz_mm); }
-  else { setVal("R", c.R_mm); setVal("H", c.H_mm); }
-  setVal("Heff", c.h_eff);
-  setVal("Kperp", c.k_perp);
-  setVal("Kpara", c.k_para);
-  setVal("Rhocp", c.rho_cp);
-  setVal("T2", c.T2_C);
-  runAudit();
+  ACTIVE_PRESET = key;
+  document.getElementById("presetSelect").value = key;
+  setForm(c.form, true);
+  setCoolMode("direct", true);
+  if (c.form === "box") {
+    document.getElementById("numLx").value = c.Lx_mm;
+    document.getElementById("rngLx").value = Math.min(Math.max(c.Lx_mm, 6), 120);
+    document.getElementById("numLy").value = c.Ly_mm;
+    document.getElementById("numLz").value = c.Lz_mm;
+  } else {
+    const D = +(c.R_mm * 2).toFixed(1);
+    document.getElementById("numD").value = D;
+    document.getElementById("rngD").value = Math.min(Math.max(D, 14), 70);
+    document.getElementById("numH").value = c.H_mm;
+  }
+  document.getElementById("numHeff").value = c.h_eff;
+  syncHeffToLog(c.h_eff);
+  document.getElementById("numKperp").value = c.k_perp;
+  document.getElementById("numKpara").value = c.k_para;
+  document.getElementById("numRhocp").value = c.rho_cp;
+  selectChem(c.chem, c.T2_C, true);
+  if (!silent) runAudit();
 }
 
-// Bind range <-> number pairs
-["Lx","Ly","Lz","R","H","Heff","Hcool","Ttim","Ktim","Rcont","Kperp","Kpara","Rhocp","T2","Tau","Sig"].forEach(id => {
-  const num = document.getElementById("num" + id);
-  const rng = document.getElementById("rng" + id);
-  rng.addEventListener("input", () => { num.value = rng.value; clearPresetSel(); runAudit(); });
-  num.addEventListener("input", () => { rng.value = num.value; clearPresetSel(); runAudit(); });
+// Input bindings
+document.getElementById("rngLx").addEventListener("input", e => { document.getElementById("numLx").value = e.target.value; ACTIVE_PRESET = "custom"; scheduleAudit(); });
+document.getElementById("numLx").addEventListener("input", e => { document.getElementById("rngLx").value = Math.min(Math.max(parseFloat(e.target.value)||6, 6), 120); ACTIVE_PRESET = "custom"; scheduleAudit(); });
+document.getElementById("rngD").addEventListener("input", e => { document.getElementById("numD").value = e.target.value; ACTIVE_PRESET = "custom"; scheduleAudit(); });
+document.getElementById("numD").addEventListener("input", e => { document.getElementById("rngD").value = Math.min(Math.max(parseFloat(e.target.value)||14, 14), 70); ACTIVE_PRESET = "custom"; scheduleAudit(); });
+document.getElementById("rngHeffLog").addEventListener("input", e => {
+  const h = Math.round(Math.pow(10, parseFloat(e.target.value)));
+  document.getElementById("numHeff").value = h;
+  setCoolMode("direct", true); ACTIVE_PRESET = "custom"; scheduleAudit();
 });
-function clearPresetSel() { document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("selected")); }
-document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+document.getElementById("numHeff").addEventListener("input", e => {
+  syncHeffToLog(parseFloat(e.target.value) || 10);
+  setCoolMode("direct", true); ACTIVE_PRESET = "custom"; scheduleAudit();
+});
+["numLy","numLz","numH","numHcool","numTtim","numKtim","numRcont","numKperp","numKpara","numRhocp","numTau","numSig","numR0"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => { ACTIVE_PRESET = "custom"; scheduleAudit(); });
+});
+document.getElementById("numT2").addEventListener("input", e => {
+  const v = parseFloat(e.target.value) || 139;
+  document.getElementById("chemT2Readout").textContent = `${v.toFixed(1)} °C`;
+  document.querySelectorAll(".chem-chip").forEach(b => b.classList.remove("active"));
+  ACTIVE_CHEM = "Custom"; ACTIVE_PRESET = "custom"; scheduleAudit();
+});
 
 function readParams() {
-  const g = id => parseFloat(document.getElementById("num" + id).value) || 0;
-  let h_eff = Math.max(1.0, g("Heff"));
+  const g = id => parseFloat(document.getElementById(id).value) || 0;
+  let h_eff = Math.max(1.0, g("numHeff"));
   let plateFactor = null;
   if (COOL_MODE === "stack") {
-    const hCool = Math.max(1.0, g("Hcool"));
-    const Rtim = (g("Ttim") * 1e-3) / Math.max(0.05, g("Ktim"));
-    const Rcont = g("Rcont") * 1e-4;
+    const hCool = Math.max(1.0, g("numHcool"));
+    const Rtim = (g("numTtim") * 1e-3) / Math.max(0.05, g("numKtim"));
+    const Rcont = g("numRcont") * 1e-4;
     const Rcool = 1.0 / hCool;
     h_eff = 1.0 / (Rcool + Rtim + Rcont);
     plateFactor = Rcool / (Rtim + Rcool);
+    document.getElementById("numHeff").value = Math.round(h_eff);
+    syncHeffToLog(h_eff);
+    document.getElementById("stackSummary").innerHTML = LANG === "zh"
+      ? `串联等效 h<sub>eff</sub> = <strong>${h_eff.toFixed(1)}</strong> W m<sup>&minus;2</sup> K<sup>&minus;1</sup> &middot; 冷板乘子 &times;${plateFactor.toFixed(2)}`
+      : `Series h<sub>eff</sub> = <strong>${h_eff.toFixed(1)}</strong> W m<sup>&minus;2</sup> K<sup>&minus;1</sup> &middot; Cold-plate &times;${plateFactor.toFixed(2)}`;
   }
+  const D = Math.max(8, g("numD"));
+  const label = ACTIVE_PRESET !== "custom" && PRESETS[ACTIVE_PRESET]
+    ? PRESETS[ACTIVE_PRESET].label
+    : (FORM === "box"
+        ? `Custom ${g("numLx")} mm ${ACTIVE_CHEM} (h=${Math.round(h_eff)})`
+        : `Custom Ø${D} mm ${ACTIVE_CHEM} (h=${Math.round(h_eff)})`);
   return {
-    form: FORM,
-    Lx_mm: Math.max(4, g("Lx")), Ly_mm: Math.max(30, g("Ly")), Lz_mm: Math.max(30, g("Lz")),
-    R_mm: Math.max(4, g("R")), H_mm: Math.max(30, g("H")),
-    k_perp: Math.max(0.1, g("Kperp")), k_para: Math.max(2, g("Kpara")),
-    rho_cp: Math.max(1.0, g("Rhocp")) * 1e6,
+    preset: ACTIVE_PRESET, label, chem: ACTIVE_CHEM, form: FORM,
+    Lx_mm: Math.max(4, g("numLx")), Ly_mm: Math.max(30, g("numLy")), Lz_mm: Math.max(30, g("numLz")),
+    R_mm: D * 0.5, D_mm: D, H_mm: Math.max(30, g("numH")),
+    k_perp: Math.max(0.1, g("numKperp")), k_para: Math.max(2, g("numKpara")),
+    rho_cp: Math.max(1.0, g("numRhocp")) * 1e6,
     h_eff, plateFactor,
-    T2_C: Math.max(80, g("T2")), tau_s: Math.max(30, g("Tau")), sigma_T: Math.max(0.05, g("Sig"))
+    T2_C: Math.max(80, g("numT2")), tau_s: Math.max(30, g("numTau")),
+    sigma_T: Math.max(0.05, g("numSig")), r0_mm: Math.max(0.8, g("numR0")),
+    driftMode: document.getElementById("chkDrift").checked
   };
 }
 
-function drawPhaseMap(res) {
-  const svg = document.getElementById("phaseMapSvg");
-  const W = 760, H = 400, ml = 68, mr = 78, mt = 24, mb = 48;
+function buildShareURL(p) {
+  const base = (location.protocol === "http:" || location.protocol === "https:")
+    ? (location.origin + location.pathname)
+    : "https://zhouyufzu.github.io/battery-thermal-observability/";
+  const q = new URLSearchParams();
+  if (p.preset !== "custom" && p.tau_s === 300 && p.sigma_T === 0.5 && p.r0_mm === 2.5 && p.driftMode && COOL_MODE === "direct") {
+    q.set("preset", p.preset);
+  } else {
+    q.set("form", p.form);
+    if (p.form === "box") { q.set("Lx", p.Lx_mm); q.set("Ly", p.Ly_mm); q.set("Lz", p.Lz_mm); }
+    else { q.set("D", p.D_mm); q.set("H", p.H_mm); }
+    q.set("h", Math.round(p.h_eff));
+    q.set("kp", p.k_perp); q.set("ka", p.k_para); q.set("rcp", (p.rho_cp / 1e6).toFixed(2));
+    q.set("T2", p.T2_C);
+    if (p.tau_s !== 300) q.set("tau", p.tau_s);
+    if (p.sigma_T !== 0.5) q.set("sig", p.sigma_T);
+    if (p.r0_mm !== 2.5) q.set("r0", p.r0_mm);
+    if (!p.driftMode) q.set("drift", "0");
+  }
+  if (LANG !== "en") q.set("lang", LANG);
+  return `${base}?${q.toString()}`;
+}
+
+function syncURL(p) {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  try { history.replaceState(null, "", "?" + buildShareURL(p).split("?")[1]); } catch (_) {}
+}
+
+function loadFromURL() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("lang") === "zh") setLang("zh");
+  const pr = q.get("preset");
+  if (pr && PRESETS[pr]) { applyPreset(pr, true); return true; }
+  if (!q.has("form") && !q.has("Lx") && !q.has("D") && !q.has("h")) return false;
+  ACTIVE_PRESET = "custom";
+  const form = q.get("form") === "cyl" ? "cyl" : "box";
+  setForm(form, true);
+  if (q.has("Lx")) { document.getElementById("numLx").value = q.get("Lx"); document.getElementById("rngLx").value = Math.min(Math.max(parseFloat(q.get("Lx")),6),120); }
+  if (q.has("Ly")) document.getElementById("numLy").value = q.get("Ly");
+  if (q.has("Lz")) document.getElementById("numLz").value = q.get("Lz");
+  if (q.has("D"))  { document.getElementById("numD").value = q.get("D"); document.getElementById("rngD").value = Math.min(Math.max(parseFloat(q.get("D")),14),70); }
+  if (q.has("H"))  document.getElementById("numH").value = q.get("H");
+  if (q.has("h"))  { document.getElementById("numHeff").value = q.get("h"); syncHeffToLog(parseFloat(q.get("h"))); }
+  if (q.has("kp")) document.getElementById("numKperp").value = q.get("kp");
+  if (q.has("ka")) document.getElementById("numKpara").value = q.get("ka");
+  if (q.has("rcp")) document.getElementById("numRhocp").value = q.get("rcp");
+  if (q.has("T2")) {
+    const t2 = parseFloat(q.get("T2"));
+    document.getElementById("numT2").value = t2;
+    document.getElementById("chemT2Readout").textContent = `${t2.toFixed(1)} °C`;
+  }
+  if (q.has("tau")) document.getElementById("numTau").value = q.get("tau");
+  if (q.has("sig")) document.getElementById("numSig").value = q.get("sig");
+  if (q.has("r0"))  document.getElementById("numR0").value = q.get("r0");
+  if (q.get("drift") === "0") document.getElementById("chkDrift").checked = false;
+  return true;
+}
+
+// ============================================================================
+// 6. SHARED VECTOR PHASE MAP GENERATOR (Used by Live UI & 16:9 Audit Card!)
+// ============================================================================
+function buildPhaseMapSVGContent(res, params, opts) {
+  const W = opts.W, H = opts.H, ml = opts.ml, mr = opts.mr, mt = opts.mt, mb = opts.mb;
   const pw = W - ml - mr, ph = H - mt - mb;
   const xMin = Math.log10(0.04), xMax = Math.log10(130);
   const yMin = Math.log10(0.020), yMax = Math.log10(18.0);
@@ -1261,106 +1549,209 @@ function drawPhaseMap(res) {
   const sy = fo => mt + ph - (Math.log10(Math.min(Math.max(fo, 0.021), 17.5)) - yMin) / (yMax - yMin) * ph;
 
   const xBi2 = sx(2.0), yFo015 = sy(0.15), yFo05 = sy(0.50);
+  const phCol = { "Phase I": "#0f8b6d", "Phase II": "#d9822b", "Phase III": "#c84b31" };
   let out = "";
 
-  // Shaded zones
-  out += `<rect x="${ml}" y="${mt}" width="${xBi2 - ml}" height="${yFo05 - mt}" fill="#d1fae5" fill-opacity="0.42"/>`;
-  out += `<rect x="${ml}" y="${yFo015}" width="${pw}" height="${mt + ph - yFo015}" fill="#fee2e2" fill-opacity="0.48"/>`;
+  // Arrowhead marker for A -> B comparison
+  out += `<defs><marker id="${opts.markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/></marker></defs>`;
+
+  // White plot background & semantic zones
+  out += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="#ffffff"/>`;
+  out += `<rect x="${ml}" y="${mt}" width="${xBi2 - ml}" height="${yFo05 - mt}" fill="#ecfdf5" fill-opacity="0.88"/>`;
+  out += `<rect x="${ml}" y="${yFo015}" width="${pw}" height="${mt + ph - yFo015}" fill="#fef2f2" fill-opacity="0.82"/>`;
 
   // Grid lines
   for (const bx of [0.1, 1, 10, 100]) {
     const gx = sx(bx);
     out += `<line x1="${gx}" y1="${mt}" x2="${gx}" y2="${mt + ph}" stroke="#e2e8f0" stroke-width="1"/>`;
-    out += `<text x="${gx}" y="${mt + ph + 18}" text-anchor="middle" font-size="11" fill="#475569">10<tspan dy="-4" font-size="8">${Math.log10(bx)}</tspan></text>`;
+    out += `<text x="${gx}" y="${mt + ph + 17}" text-anchor="middle" font-size="11" fill="#475569" font-family="ui-monospace,Menlo,Consolas,monospace">10<tspan dy="-4" font-size="8.2">${Math.log10(bx)}</tspan></text>`;
   }
   for (const fy of [0.1, 1, 10]) {
     const gy = sy(fy);
     out += `<line x1="${ml}" y1="${gy}" x2="${ml + pw}" y2="${gy}" stroke="#e2e8f0" stroke-width="1"/>`;
-    out += `<text x="${ml - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#475569">10<tspan dy="-4" font-size="8">${Math.log10(fy)}</tspan></text>`;
+    out += `<text x="${ml - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#475569" font-family="ui-monospace,Menlo,Consolas,monospace">10<tspan dy="-4" font-size="8.2">${Math.log10(fy)}</tspan></text>`;
   }
 
-  // Guide lines
-  out += `<line x1="${xBi2}" y1="${mt}" x2="${xBi2}" y2="${mt + ph}" stroke="#009e73" stroke-dasharray="4,4" stroke-width="1.3"/>`;
-  out += `<line x1="${ml}" y1="${yFo05}" x2="${ml + pw}" y2="${yFo05}" stroke="#d97706" stroke-dasharray="3,4" stroke-width="1.1"/>`;
-  out += `<line x1="${ml}" y1="${yFo015}" x2="${ml + pw}" y2="${yFo015}" stroke="#d55e00" stroke-dasharray="6,4" stroke-width="1.5"/>`;
+  // Reference guides
+  out += `<line x1="${xBi2}" y1="${mt}" x2="${xBi2}" y2="${mt + ph}" stroke="#0f8b6d" stroke-dasharray="4,4" stroke-width="1.25"/>`;
+  out += `<line x1="${ml}" y1="${yFo05}" x2="${ml + pw}" y2="${yFo05}" stroke="#d9822b" stroke-dasharray="3,4" stroke-width="1.05" opacity="0.8"/>`;
+  out += `<line x1="${ml}" y1="${yFo015}" x2="${ml + pw}" y2="${yFo015}" stroke="#c84b31" stroke-dasharray="6,4" stroke-width="1.45"/>`;
 
-  // Zone text
-  const tP1 = LANG === "zh" ? "Phase I：壳表可观" : "Phase I: Surface-observable";
-  const tP2 = LANG === "zh" ? "Phase II：过渡区" : "Phase II: Transitional";
-  const tP3 = LANG === "zh" ? "Phase III：壳表致盲 (Π ≥ 1)" : "Phase III: Surface-blind (Π ≥ 1)";
-  out += `<text x="${ml + 8}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#065f46">${tP1}</text>`;
+  // Zone labels
+  const tP1 = LANG === "zh" ? "Phase I：壳表可观区" : "Phase I: Surface-observable";
+  const tP2 = LANG === "zh" ? "Phase II：强冷却过渡区" : "Phase II: Transitional";
+  const tP3 = LANG === "zh" ? "Phase III：壳表致盲区" : "Phase III: Surface-blind";
+  out += `<text x="${ml + 9}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#065f46">${tP1}</text>`;
   out += `<text x="${xBi2 + 12}" y="${mt + 18}" font-size="11.5" font-weight="700" fill="#92400e">${tP2}</text>`;
-  out += `<text x="${ml + 8}" y="${yFo015 + 18}" font-size="11.5" font-weight="700" fill="#9a3412">${tP3}</text>`;
+  out += `<text x="${ml + 9}" y="${yFo015 + 18}" font-size="11.5" font-weight="700" fill="#991b1b">${tP3} (&Pi;<tspan baseline-shift="sub" font-size="72%">fault</tspan> &ge; 1)</text>`;
 
-  // Right tau_D axis
+  // Right tau_D axis synchronized with current warning horizon tau
+  const tauMin = params.tau_s / 60.0;
   for (const [tm, lbl] of [[0.5,"0.5 min"],[1,"1 min"],[5,"5 min"],[30,"30 min"],[60,"60 min"],[180,"3 h"]]) {
-    const gy = sy(5.0 / tm);
+    const foVal = tauMin / tm;
+    if (foVal < 0.022 || foVal > 17.0) continue;
+    const gy = sy(foVal);
     out += `<line x1="${ml + pw}" y1="${gy}" x2="${ml + pw + 5}" y2="${gy}" stroke="#64748b"/>`;
-    out += `<text x="${ml + pw + 9}" y="${gy + 4}" font-size="10.5" fill="#475569">${lbl}</text>`;
+    out += `<text x="${ml + pw + 9}" y="${gy + 4}" font-size="10.5" fill="#475569" font-family="ui-monospace,Menlo,Consolas,monospace">${lbl}</text>`;
   }
 
-  // Axes frame & titles
+  // Frame & Axis titles (ZERO underscores!)
   out += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#94a3b8" stroke-width="1.1"/>`;
-  out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi⊥" : "Cooling intensity: Biot number Bi⊥"}</text>`;
-  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${LANG === "zh" ? `热扩散速度 Fo (τ = ${LAST_PARAMS.tau_s} s)` : `Diffusion speed Fo (τ = ${LAST_PARAMS.tau_s} s)`}</text>`;
-  out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">${LANG === "zh" ? "热量穿壳时间 τ_D" : "Heat crossing time τ_D"}</text>`;
+  out += `<text x="${ml + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "冷却强度：穿面毕奥数 Bi" : "Cooling intensity: Biot number Bi"}<tspan baseline-shift="sub" font-size="74%">&perp;</tspan></text>`;
+  out += `<text transform="rotate(-90 18 ${mt + ph/2})" x="18" y="${mt + ph/2}" text-anchor="middle" font-size="12" font-weight="650" fill="#0f172a">${LANG === "zh" ? "热扩散速度 Fo" : "Diffusion speed Fo"}<tspan baseline-shift="sub" font-size="74%">&tau;</tspan> (&tau; = ${params.tau_s} s)</text>`;
+  out += `<text transform="rotate(90 ${W - 14} ${mt + ph/2})" x="${W - 14}" y="${mt + ph/2}" text-anchor="middle" font-size="11.5" font-weight="650" fill="#475569">${LANG === "zh" ? "热量穿壳时间 &tau;" : "Heat crossing time &tau;"}<tspan baseline-shift="sub" font-size="74%">D</tspan></text>`;
 
   // 22 reference cells
-  const phCol = { "Phase I": "#059669", "Phase II": "#d97706", "Phase III": "#dc2626" };
   REF_22.forEach((c, idx) => {
     const cx = sx(c.Bi), cy = sy(c.Fo), col = phCol[c.ph];
+    const cls = opts.interactive ? ` class="ref-pt" data-idx="${idx}" style="cursor:pointer"` : "";
     if (c.ph === "Phase I") {
-      out += `<circle class="ref-pt" data-idx="${idx}" cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#0f172a" stroke-width="1" style="cursor:pointer"/>`;
+      out += `<circle${cls} cx="${cx}" cy="${cy}" r="5.3" fill="${col}" stroke="#0f172a" stroke-width="0.95"/>`;
     } else if (c.ph === "Phase II") {
-      out += `<rect class="ref-pt" data-idx="${idx}" x="${cx - 5}" y="${cy - 5}" width="10" height="10" fill="${col}" stroke="#0f172a" stroke-width="1" style="cursor:pointer"/>`;
+      out += `<rect${cls} x="${cx - 4.8}" y="${cy - 4.8}" width="9.6" height="9.6" fill="${col}" stroke="#0f172a" stroke-width="0.95"/>`;
     } else {
-      out += `<polygon class="ref-pt" data-idx="${idx}" points="${cx},${cy-6.8} ${cx+6.8},${cy} ${cx},${cy+6.8} ${cx-6.8},${cy}" fill="${col}" stroke="#0f172a" stroke-width="1" style="cursor:pointer"/>`;
+      out += `<polygon${cls} points="${cx},${cy-6.5} ${cx+6.5},${cy} ${cx},${cy+6.5} ${cx-6.5},${cy}" fill="${col}" stroke="#0f172a" stroke-width="0.95"/>`;
     }
     if (c.lbl) {
-      out += `<text x="${cx + (c.dx || 0)}" y="${cy + (c.dy !== undefined ? c.dy : -9)}" text-anchor="middle" font-size="9.5" fill="#334155" pointer-events="none">${c.lbl}</text>`;
+      out += `<text x="${cx + (c.dx || 0)}" y="${cy + (c.dy !== undefined ? c.dy : -9)}" text-anchor="middle" font-size="9.6" font-weight="500" fill="#334155" pointer-events="none">${escXml(c.lbl)}</text>`;
     }
   });
 
-  // Live user pack STAR (moves vertically with user warning horizon tau!)
+  // Live user pack coordinates
   const ux = sx(res.Bi_perp), uy = sy(res.FoTau);
-  const starCol = phCol[res.phaseNuis] || "#2563eb";
+
+  // Optional Baseline A + Vector Arrow A -> B
+  if (BASELINE_A) {
+    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.FoTau);
+    const dist = Math.hypot(ux - ax, uy - ay);
+    if (dist > 14) {
+      const shrink = 13 / dist;
+      const x1 = ax + (ux - ax) * (10 / dist), y1 = ay + (uy - ay) * (10 / dist);
+      const x2 = ux - (ux - ax) * shrink, y2 = uy - (uy - ay) * shrink;
+      out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#${opts.markerId})"/>`;
+    }
+    const aStar = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 === 0 ? 10 : 4.4;
+      aStar.push(`${(ax + rad * Math.cos(ang)).toFixed(1)},${(ay + rad * Math.sin(ang)).toFixed(1)}`);
+    }
+    out += `<polygon points="${aStar.join(" ")}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>`;
+    out += `<text x="${ax}" y="${ay - 13}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">A</text>`;
+  }
+
+  // Current Pack Star (B if A pinned)
+  const starCol = phCol[res.phaseActive] || "#0f172a";
   const starPts = [];
   for (let i = 0; i < 10; i++) {
-    const ang = -Math.PI / 2 + i * Math.PI / 5;
-    const rad = i % 2 === 0 ? 12 : 5.2;
+    const ang = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 === 0 ? 12.2 : 5.3;
     starPts.push(`${(ux + rad * Math.cos(ang)).toFixed(1)},${(uy + rad * Math.sin(ang)).toFixed(1)}`);
   }
-  out += `<circle cx="${ux}" cy="${uy}" r="17" fill="${starCol}" fill-opacity="0.16" stroke="${starCol}" stroke-width="1.4"/>`;
-  out += `<polygon points="${starPts.join(" ")}" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/>`;
+  out += `<circle cx="${ux}" cy="${uy}" r="18" fill="${starCol}" fill-opacity="0.16" stroke="${starCol}" stroke-width="1.4"/>`;
+  out += `<polygon points="${starPts.join(" ")}" fill="#facc15" stroke="#0f172a" stroke-width="1.45"/>`;
+  if (BASELINE_A) {
+    out += `<text x="${ux}" y="${uy - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">B</text>`;
+  }
 
-  // Floating live callout pill next to the star so EVERY parameter change is visibly reflected
-  const piBadge = res.PiNuis >= 10 ? res.PiNuis.toFixed(1) : res.PiNuis.toFixed(2);
-  const pmBadge = res.PminNuis >= 100 ? Math.round(res.PminNuis) : res.PminNuis.toFixed(1);
-  const pillTxt = `Π=${piBadge} · P_min=${pmBadge}W`;
-  const pillW = 132, pillH = 22;
-  const px = ux + 18 + pillW > ml + pw ? ux - 18 - pillW : ux + 18;
-  const py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
-  out += `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="6" fill="#0f172a" fill-opacity="0.90" stroke="${starCol}" stroke-width="1.2"/>`;
-  out += `<text x="${px + pillW / 2}" y="${py + 14.5}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">${pillTxt}</text>`;
+  // Clean Callout Pill (ZERO underscores; avoids covering A -> B arrow!)
+  const piTxt = fmtPi(res.PiActive), pmTxt = fmtP(res.PminActive);
+  const pillW = 148, pillH = 23;
+  let px, py;
+  if (BASELINE_A) {
+    const ax = sx(BASELINE_A.res.Bi_perp), ay = sy(BASELINE_A.res.FoTau);
+    const arrowFromLeft = ax < ux - 8 && Math.abs(ay - uy) < 40;
+    if (arrowFromLeft) {
+      px = Math.min(Math.max(ux - pillW / 2, ml + 6), ml + pw - pillW - 6);
+      py = (uy + 26 + pillH < mt + ph - 6) ? (uy + 24) : (uy - 24 - pillH);
+    } else {
+      px = (ux + 20 + pillW > ml + pw) ? ux - 20 - pillW : ux + 20;
+      py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
+    }
+  } else {
+    px = (ux + 20 + pillW > ml + pw) ? ux - 20 - pillW : ux + 20;
+    py = Math.min(Math.max(uy - pillH / 2, mt + 6), mt + ph - pillH - 6);
+  }
+  out += `<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="6" fill="#0f172a" fill-opacity="0.92" stroke="${starCol}" stroke-width="1.2"/>`;
+  out += `<text x="${px + pillW / 2}" y="${py + 15}" text-anchor="middle" font-size="10.4" font-weight="700" fill="#f8fafc" font-family="ui-monospace,Menlo,Consolas,monospace">&Pi; = ${piTxt} &middot; P<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${pmTxt} W</text>`;
+  return out;
+}
 
-  svg.innerHTML = out;
-
-  // Bind hover tooltips
+function drawPhaseMap(res, params) {
+  const svg = document.getElementById("phaseMapSvg");
+  svg.innerHTML = buildPhaseMapSVGContent(res, params, {
+    W: 820, H: 430, ml: 68, mr: 78, mt: 20, mb: 44, interactive: true, markerId: "abArrowLive"
+  });
   const tip = document.getElementById("mapTooltip");
   svg.querySelectorAll(".ref-pt").forEach(el => {
-    el.addEventListener("mouseenter", ev => {
+    el.addEventListener("mouseenter", () => {
       const c = REF_22[parseInt(el.dataset.idx, 10)];
       const tauMin = (5.0 / c.Fo).toFixed(1);
-      tip.innerHTML = `<strong>${c.n}</strong><br>Bi⊥ = ${c.Bi.toFixed(2)} &bull; Fo = ${c.Fo.toFixed(3)}<br>&tau;_D &approx; ${tauMin} min &bull; &Pi;_fault = ${c.Pi}<br><span style="color:#93c5fd">${c.ph}</span>`;
+      const col = c.ph === "Phase I" ? "#34d399" : (c.ph === "Phase II" ? "#fbbf24" : "#f87171");
+      tip.innerHTML = `<strong>${escXml(c.n)}</strong><br>Bi<sub>&perp;</sub> = ${c.Bi.toFixed(2)} &middot; Fo<sub>300s</sub> = ${c.Fo.toFixed(3)}<br>&tau;<sub>D</sub> &approx; ${tauMin} min &middot; &Pi;<sub>fault</sub> = ${c.Pi} (drift ${c.PiN})<br><span style="color:${col};font-weight:700;">${c.ph}</span>`;
       tip.style.opacity = 1;
     });
     el.addEventListener("mousemove", ev => {
       const rect = svg.getBoundingClientRect();
-      tip.style.left = Math.min(ev.clientX - rect.left + 12, rect.width - 210) + "px";
-      tip.style.top = Math.max(ev.clientY - rect.top - 58, 6) + "px";
+      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 230) + "px";
+      tip.style.top = Math.max(ev.clientY - rect.top - 64, 8) + "px";
     });
     el.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
   });
+}
+
+// ============================================================================
+// 7. RUN AUDIT & UPDATE ALL UI SURFACES
+// ============================================================================
+function getPhaseNarrative(r, p) {
+  const ph = r.phaseActive;
+  if (LANG === "zh") {
+    const title = ph === "Phase I" ? "Phase I — 壳表可观区" : (ph === "Phase II" ? "Phase II — 过渡 / 需辅助传感" : "Phase III — 壳表致盲区（必配非热旁路）");
+    let sent;
+    if (ph === "Phase III") {
+      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = "慢扩散主导致盲：即使风冷较弱，内短路热量仍无法在预警窗口内穿透厚电芯。";
+      else if (r.FoTau < 0.15) sent = "双物理锁同时关闭：强冷却钉扎壳表（高 Bi⊥）且厚电极竖起指数扩散墙（低 Fo）。";
+      else sent = "强冷却主导致盲：极高 Bi⊥ 散热将外壳钉扎在冷却液温度附近，抹除故障温升信号。";
+    } else if (ph === "Phase II") {
+      sent = "强对流边界衰减（Bi⊥ ≥ 2）：纯壳表观测器在变流量冷却下易产生数十度滞后，需解耦芯温与故障通道。";
+    } else {
+      sent = "低 Bi⊥ 且热扩散迅速：稀疏外部热敏电阻配合一阶物理观测器即可可靠覆盖芯温与失控前预警。";
+    }
+    const r1 = r.Bi_perp >= 2.0
+      ? `稳态壳表费舍尔信息已衰减 ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%。严禁将安全 NTC 贴在液冷板外侧；不对称双面冷却时取对置面均值消偏。`
+      : `稳态壳/芯温升保留率 ${(100 * r.surfRatio).toFixed(1)}%，稀疏外贴 NTC（1–2 颗）+ 物理观测器即可稳定追踪。`;
+    const r2 = ph === "Phase I"
+      ? `常规循环无需额外 EIS；极速快充内温监控可选用 200 Hz 相位 EIS（Fo ≥ 0.8 对应 ${(0.8 * r.tauD / 60).toFixed(1)} min）。`
+      : `复用 BMS 电压线注入 200 Hz–1 kHz 单频 EIS + 无参抛物线闭合（Fo ≥ 0.8 即 ${(0.8 * r.tauD / 60).toFixed(1)} min），配 25 °C 单点校准与 SOH 跟踪。`;
+    const r3 = ph === "Phase III"
+      ? "必配非热旁路：100–500 Hz 欧姆补偿电压 + 模组产气/气压或差分应变确认（>500 Ah 关键位配光纤）。"
+      : (ph === "Phase II"
+          ? "叠加高速欧姆补偿电压异常检测与模组产气/气压确认，弥补强液冷界面衰减与局部热稀释。"
+          : "热通道仍保留 >2× 失控前功率裕度，常规 BMS 电压 + 壳表热敏电阻即可覆盖。");
+    return { title, sent, r1, r2, r3 };
+  } else {
+    const title = ph === "Phase I" ? "Phase I — Surface-Observable" : (ph === "Phase II" ? "Phase II — Transitional Regime" : "Phase III — Surface-Blind (Bypass Required)");
+    let sent;
+    if (ph === "Phase III") {
+      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = "Diffusion-walled: slow through-plane conduction traps fault heat inside the stack even under mild air cooling.";
+      else if (r.FoTau < 0.15) sent = "Dual-locked: strong cooling pins the outer casing while slow diffusion blocks early fault heat.";
+      else sent = "Cooling-pinned: extreme surface heat removal masks internal fault signatures before runaway onset.";
+    } else if (ph === "Phase II") {
+      sent = "Boundary-attenuated: surface-only observers lose accuracy under cooling shifts; add EIS core tracking and fast bypass.";
+    } else {
+      sent = "Physically observable: low Biot pinning and fast through-plane diffusion preserve external thermistor fidelity.";
+    }
+    const r1 = r.Bi_perp >= 2.0
+      ? `Steady Fisher info drops ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%. Keep safety NTCs off cold plates; average opposite faces under asymmetric cooling.`
+      : `Retains ${(100 * r.surfRatio).toFixed(1)}% of core rise at steady state. Sparse external thermistors (1–2 per cell) with a physics observer suffice.`;
+    const r2 = ph === "Phase I"
+      ? `Optional for nominal cycling; 200 Hz phase EIS can be added for ultra-fast charging (Fo ≥ 0.8 after ${(0.8 * r.tauD / 60).toFixed(1)} min).`
+      : `Inject 200 Hz–1 kHz EIS over sense wires with parabolic closure (Fo ≥ 0.8 after ${(0.8 * r.tauD / 60).toFixed(1)} min), 1-pt 25 °C offset + SOH tracking.`;
+    const r3 = ph === "Phase III"
+      ? "Mandatory bypass: 100–500 Hz ohmic-compensated voltage + module off-gas/pressure or differential strain (sentinel fibres for >500 Ah)."
+      : (ph === "Phase II"
+          ? "Pair surface NTCs with high-rate ohmic-compensated voltage and module off-gas/pressure to guard against localized shorts."
+          : "Thermal channel preserves >2× pre-runaway power margin; standard BMS voltage + thermal alarms suffice.");
+    return { title, sent, r1, r2, r3 };
+  }
 }
 
 function runAudit() {
@@ -1368,129 +1759,377 @@ function runAudit() {
   LAST_PARAMS = p;
   const r = auditPackJS(p);
   LAST_RES = r;
+  syncURL(p);
 
-  // KPIs
+  const ph = r.phaseActive;
+  const phClass = ph === "Phase I" ? "p1" : (ph === "Phase II" ? "p2" : "p3");
+  const phCol = ph === "Phase I" ? "var(--p1)" : (ph === "Phase II" ? "var(--p2)" : "var(--p3)");
+  const nar = getPhaseNarrative(r, p);
+
+  // Topbar / panel runtime
+  document.getElementById("solveTimeMeta").textContent = `${p.form === "box" ? "64³" : "64×64"} FVM · ${r.elapsedMs.toFixed(0)} ms`;
+
+  // Verdict Strip
+  const strip = document.getElementById("verdictStrip");
+  strip.className = `verdict-strip ${phClass}`;
+  document.getElementById("phasePill").innerHTML = `<span class="phase-dot" style="background:${phCol};"></span> ${escXml(nar.title)}`;
+  document.getElementById("verdictSentence").textContent = nar.sent;
+  const piEl = document.getElementById("piHeroVal");
+  piEl.textContent = fmtPi(r.PiActive);
+  piEl.style.color = phCol;
+
+  // A/B Delta Strip
+  updateABStrip();
+
+  // Tab 1: 2x2 Scorecard (ZERO underscores!)
+  const infoLossPct = (100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1);
   document.getElementById("valBi").textContent = r.Bi_perp.toFixed(2);
-  let subBiTxt = (LANG === "zh" ? "稳态壳/芯比：" : "Steady surf/core: ") + (100 * r.surfRatio).toFixed(1) + "%";
-  if (p.plateFactor !== null) {
-    subBiTxt += (LANG === "zh" ? ` · 冷板乘子 ${p.plateFactor.toFixed(2)}` : ` · Plate ×${p.plateFactor.toFixed(2)}`);
-  }
-  document.getElementById("subBi").textContent = subBiTxt;
+  const tagBi = document.getElementById("tagBi");
+  tagBi.textContent = r.Bi_perp >= 2 ? (LANG === "zh" ? "强冷却锁定" : "Pinned (≥2)") : (LANG === "zh" ? "边界通透" : "Open (<2)");
+  tagBi.style.background = r.Bi_perp >= 2 ? "var(--p3-bg)" : "var(--p1-bg)";
+  tagBi.style.color = r.Bi_perp >= 2 ? "var(--p3)" : "var(--p1)";
+  let subBi = LANG === "zh"
+    ? `壳/芯保留率 <strong>${(100 * r.surfRatio).toFixed(1)}%</strong> &middot; 边界信息损失 <strong>${infoLossPct}%</strong>`
+    : `Surf/core retention <strong>${(100 * r.surfRatio).toFixed(1)}%</strong> &middot; Fisher loss <strong>${infoLossPct}%</strong>`;
+  if (p.plateFactor !== null) subBi += (LANG === "zh" ? ` &middot; 冷板 &times;${p.plateFactor.toFixed(2)}` : ` &middot; Plate &times;${p.plateFactor.toFixed(2)}`);
+  document.getElementById("subBi").innerHTML = subBi;
 
   document.getElementById("valFo").textContent = r.FoTau < 1 ? r.FoTau.toFixed(4) : r.FoTau.toFixed(2);
-  document.getElementById("subFo").textContent = `τ_D = ${(r.tauD / 60).toFixed(1)} min (${Math.round(r.tauD)} s)`;
+  const tagFo = document.getElementById("tagFo");
+  const foState = r.FoTau < 0.15 ? 3 : (r.FoTau < 0.5 ? 2 : 1);
+  tagFo.textContent = foState === 3 ? (LANG === "zh" ? "扩散墙 (<0.15)" : "Walled (<0.15)") : (foState === 2 ? (LANG === "zh" ? "过渡区" : "Transitional") : (LANG === "zh" ? "快扩散" : "Fast (≥0.5)"));
+  tagFo.style.background = foState === 3 ? "var(--p3-bg)" : (foState === 2 ? "var(--p2-bg)" : "var(--p1-bg)");
+  tagFo.style.color = foState === 3 ? "var(--p3)" : (foState === 2 ? "var(--p2)" : "var(--p1)");
+  document.getElementById("subFo").innerHTML = LANG === "zh"
+    ? `热扩散穿壳时间 &tau;<sub>D</sub> = <strong>${(r.tauD / 60).toFixed(1)} min</strong> (${Math.round(r.tauD)} s)`
+    : `Heat crossing time &tau;<sub>D</sub> = <strong>${(r.tauD / 60).toFixed(1)} min</strong> (${Math.round(r.tauD)} s)`;
 
-  const pmStr = r.PminClean >= 100 ? Math.round(r.PminClean) : r.PminClean.toFixed(1);
-  document.getElementById("valP").textContent = `${pmStr} / ${Math.round(r.Pcrit)}`;
-  document.getElementById("subP").textContent = (LANG === "zh" ? "含漂移 P_min：" : "With drift: ") + (r.PminNuis >= 100 ? Math.round(r.PminNuis) : r.PminNuis.toFixed(1)) + " W";
+  document.getElementById("valP").textContent = `${fmtP(r.PminClean)} / ${fmtP(r.Pcrit)} W`;
+  const tagP = document.getElementById("tagP");
+  tagP.textContent = r.PiActive >= 1 ? (LANG === "zh" ? "Π ≥ 1 致盲" : "Π ≥ 1 Blind") : (LANG === "zh" ? "Π < 1 可检" : "Π < 1 Margin");
+  tagP.style.background = ph === "Phase I" ? "var(--p1-bg)" : (ph === "Phase II" ? "var(--p2-bg)" : "var(--p3-bg)");
+  tagP.style.color = phCol;
+  document.getElementById("subP").innerHTML = LANG === "zh"
+    ? `含漂移 P<sub>min</sub> = <strong>${fmtP(r.PminNuis)} W</strong> &middot; &Pi; = <strong>${fmtPi(r.PiClean)}</strong>（含漂移 <strong>${fmtPi(r.PiNuis)}</strong>）`
+    : `With drift P<sub>min</sub> = <strong>${fmtP(r.PminNuis)} W</strong> &middot; &Pi; = <strong>${fmtPi(r.PiClean)}</strong> (drift <strong>${fmtPi(r.PiNuis)}</strong>)`;
 
-  document.getElementById("valPi").textContent = r.PiClean >= 10 ? r.PiClean.toFixed(1) : r.PiClean.toFixed(2);
-  document.getElementById("subPi").textContent = (LANG === "zh" ? "含漂移 Π：" : "Drift-aware: ") + (r.PiNuis >= 10 ? r.PiNuis.toFixed(1) : r.PiNuis.toFixed(2));
-
-  // Verdict Banner
-  const banner = document.getElementById("verdictBanner");
-  const badge = document.getElementById("verdictBadge");
-  const mech = document.getElementById("verdictMech");
-  banner.className = "verdict-banner " + (r.phaseNuis === "Phase I" ? "verdict-p1" : (r.phaseNuis === "Phase II" ? "verdict-p2" : "verdict-p3"));
-  const col = r.phaseNuis === "Phase I" ? "var(--p1)" : (r.phaseNuis === "Phase II" ? "var(--p2)" : "var(--p3)");
-  const titleMap = LANG === "zh"
-    ? { "Phase I": "Phase I — 壳表可观区", "Phase II": "Phase II — 过渡 / 需辅助传感", "Phase III": "Phase III — 壳表致盲区（必配非热旁路）" }
-    : { "Phase I": "Phase I — Surface-Observable", "Phase II": "Phase II — Transitional Regime", "Phase III": "Phase III — Surface-Blind (Bypass Required)" };
-  badge.innerHTML = `<span class="dot" style="background:${col};"></span> ${titleMap[r.phaseNuis]}`;
-
-  if (r.phaseNuis === "Phase III") {
-    if (r.FoTau < 0.15 && r.Bi_perp < 2.0) {
-      mech.textContent = LANG === "zh" ? "主导机制：低 Fo 慢扩散锁死（即使弱风冷，热量也来不及在预警窗口内穿透厚电芯）。"
-                                         : "Dominant lock: Diffusion-limited (low Fo_τ) — heat cannot cross thick jellyroll within warning window, even under mild air cooling.";
-    } else if (r.FoTau < 0.15 && r.Bi_perp >= 2.0) {
-      mech.textContent = LANG === "zh" ? "主导机制：双物理锁同时关闭（高 Bi⊥ 强冷却钉扎 + 低 Fo 指数扩散墙）。"
-                                         : "Dominant lock: Dual-locked (high Bi⊥ boundary pinning AND low Fo_τ exponential diffusion wall).";
-    } else {
-      mech.textContent = LANG === "zh" ? "主导机制：高 Bi⊥ 强冷却边界钉扎抹除壳表温升信号。"
-                                         : "Dominant lock: Cooling-pinned (high Bi⊥) — aggressive boundary heat removal masks external thermal signal.";
-    }
-  } else if (r.phaseNuis === "Phase II") {
-    mech.textContent = LANG === "zh" ? "主导机制：强对流边界衰减（Bi⊥ ≥ 2），纯壳表模型在变流量冷却下极易失效。"
-                                       : "Dominant lock: Boundary attenuation (Bi⊥ ≥ 2) — surface-only observers degrade sharply under cooling shifts.";
-  } else {
-    mech.textContent = LANG === "zh" ? "主导机制：低 Bi⊥ 且高 Fo_τ，外部热敏电阻配合一阶物理观测器即可可靠监测。"
-                                       : "Observable regime (low Bi⊥ and fast diffusion) — external thermistors remain physically informative.";
-  }
-
-  document.getElementById("runtimeTag").textContent = `Exact 64³ FVM: ${r.elapsedMs.toFixed(1)} ms`;
-
-  // Update Power Margin Bar (visualizes P_min vs P_crit immediately)
-  const mLeft = document.getElementById("marginLeft");
-  const mRight = document.getElementById("marginRight");
+  const pct = Math.min(100, Math.max(5, (Math.log10(Math.max(r.PiActive, 0.03)) - Math.log10(0.03)) / (Math.log10(25) - Math.log10(0.03)) * 100));
   const mFill = document.getElementById("marginFill");
-  const piUse = r.PiNuis;
-  const pct = Math.min(100, Math.max(4, (Math.log10(Math.max(piUse, 0.05)) - Math.log10(0.05)) / (Math.log10(20) - Math.log10(0.05)) * 100));
   mFill.style.width = pct.toFixed(1) + "%";
-  mFill.style.background = col;
-  const pmNuisStr = r.PminNuis >= 100 ? Math.round(r.PminNuis) : r.PminNuis.toFixed(1);
-  mLeft.textContent = LANG === "zh"
-    ? `最小可检故障功率 P_min = ${pmNuisStr} W  vs  失控临界功率 P_crit = ${Math.round(r.Pcrit)} W`
-    : `Detectable P_min = ${pmNuisStr} W  vs  Runaway threshold P_crit = ${Math.round(r.Pcrit)} W`;
-  mRight.textContent = LANG === "zh"
-    ? `安全比 Π = ${piUse >= 10 ? piUse.toFixed(1) : piUse.toFixed(2)} ${piUse >= 1 ? "（≥1 致盲）" : "（<1 可预警）"}`
-    : `Ratio Π = ${piUse >= 10 ? piUse.toFixed(1) : piUse.toFixed(2)} ${piUse >= 1 ? "(≥1 Blind)" : "(<1 Observable)"}`;
+  mFill.style.background = phCol;
 
-  // 3-column prescriptions
-  const rx1 = document.getElementById("rx1Text"), rx2 = document.getElementById("rx2Text"), rx3 = document.getElementById("rx3Text");
-  if (LANG === "zh") {
-    rx1.textContent = r.Bi_perp >= 2.0
-      ? `稳态壳表信息已损失 ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(0)}%。严禁将安全测温点贴在冷板外侧；仅可作为辅温参考。`
-      : `稳态壳/芯保留率 ${(100 * r.surfRatio).toFixed(0)}%，稀疏外贴 NTC（1–2 颗）+ 物理观测器即可稳定工作。`;
-    rx2.textContent = r.phaseNuis === "Phase I"
-      ? "常规工况无需额外 EIS 硬件；如需极速快充内温监控可选配 200 Hz 相位测温。"
-      : `推荐单频 EIS（~200 Hz 相位）+ 零参数抛物线闭合（Fo ≥ 0.8 时误差 <0.8%），配合 25 °C 出厂单点校准与在线 SOH 补偿。`;
-    rx3.textContent = r.phaseNuis === "Phase III"
-      ? "必配非热旁路：高速电压监测（≥100–500 Hz + 欧姆补偿防动态误报）+ 模组产气/气压或差分应变预警；>500 Ah 建议关键位植入光纤。"
-      : (r.phaseNuis === "Phase II"
-         ? "建议叠加串间差分电压异常监测与模组级产气/气压确认，弥补强液冷界面衰减。"
-         : "热通道仍保留 >2× 失控前裕度，常规 BMS 电压+温度即可覆盖。");
-  } else {
-    rx1.textContent = r.Bi_perp >= 2.0
-      ? `Steady boundary Fisher info is down ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(0)}%. Never mount safety NTCs on liquid cold plates; keep on isolated cell faces only.`
-      : `Retains ${(100 * r.surfRatio).toFixed(0)}% of core rise at steady state. Sparse external thermistors (M = 1–2) with a physics observer suffice.`;
-    rx2.textContent = r.phaseNuis === "Phase I"
-      ? "Optional for normal cycling; 200 Hz phase EIS can be added for ultra-fast charging core protection."
-      : `Use single-frequency EIS (~200 Hz phase) + parameter-free Eq. (3) (valid for Fo ≥ 0.8, <0.8% error), paired with a 1-pt 25 °C offset and online SOH tracking.`;
-    rx3.textContent = r.phaseNuis === "Phase III"
-      ? "Mandatory non-thermal bypass: high-rate voltage (≥100–500 Hz, ohmic-compensated) + module off-gas/pressure or differential strain (selective internal fibres for >500 Ah)."
-      : (r.phaseNuis === "Phase II"
-         ? "Pair surface NTCs with high-rate differential voltage and module off-gas/pressure confirmation to guard against cooling-shift lag."
-         : "Thermal channel retains >2× pre-runaway margin; standard BMS voltage + thermal alarms suffice.");
-  }
+  const tEisMin = (0.8 * r.tauD) / 60.0;
+  const amp = p.form === "box" ? "1.5&times;" : "2.0&times;";
+  document.getElementById("valEis").textContent = tEisMin >= 1 ? `${tEisMin.toFixed(1)} min` : `${Math.round(0.8 * r.tauD)} s`;
+  document.getElementById("subEis").innerHTML = LANG === "zh"
+    ? `阶跃加热准稳态门限 &middot; 误差放大因子 (1+d/2) = <strong>${amp}</strong>`
+    : `Step-heating quasi-steady gate &middot; Error factor (1+d/2) = <strong>${amp}</strong>`;
 
-  // CLI reproduction string
+  // Tab 2: 3 Rules
+  document.getElementById("rx1Text").textContent = nar.r1;
+  document.getElementById("rx2Text").textContent = nar.r2;
+  document.getElementById("rx3Text").textContent = nar.r3;
+
+  // Tab 3: CLI preview
   const cli = p.form === "box"
-    ? `python audit_battery_pack.py --form box --Lx_mm ${p.Lx_mm} --Ly_mm ${p.Ly_mm} --Lz_mm ${p.Lz_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${(p.rho_cp).toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`
-    : `python audit_battery_pack.py --form cyl --R_mm ${p.R_mm} --H_mm ${p.H_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${(p.rho_cp).toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`;
+    ? `python audit_battery_pack.py --form box --Lx_mm ${p.Lx_mm} --Ly_mm ${p.Ly_mm} --Lz_mm ${p.Lz_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`
+    : `python audit_battery_pack.py --form cyl --R_mm ${p.R_mm} --H_mm ${p.H_mm} --k_perp ${p.k_perp} --k_para ${p.k_para} --rho_cp ${p.rho_cp.toExponential(2)} --h_eff ${p.h_eff.toFixed(1)} --T2_C ${p.T2_C} --tau_s ${p.tau_s} --sigma_T ${p.sigma_T}`;
   document.getElementById("cliPreview").textContent = cli;
 
-  drawPhaseMap(r);
+  drawPhaseMap(r, p);
+}
+
+// ============================================================================
+// 8. A/B COMPARISON, TABS, SHARE LINK & CITE MODAL
+// ============================================================================
+function updatePinButtonText() {
+  const b = document.getElementById("btnPinAB");
+  b.classList.toggle("pinned", !!BASELINE_A);
+  b.innerHTML = BASELINE_A ? I18N[LANG].btnPinnedA : I18N[LANG].btnPinA;
+}
+
+function togglePinA() {
+  if (!LAST_RES || !LAST_PARAMS) return;
+  BASELINE_A = { params: { ...LAST_PARAMS }, res: { ...LAST_RES } };
+  updatePinButtonText();
+  updateABStrip();
+  drawPhaseMap(LAST_RES, LAST_PARAMS);
+}
+
+function clearPinA() {
+  BASELINE_A = null;
+  updatePinButtonText();
+  updateABStrip();
+  drawPhaseMap(LAST_RES, LAST_PARAMS);
+}
+
+function updateABStrip() {
+  const strip = document.getElementById("abStrip");
+  if (!BASELINE_A || !LAST_RES) { strip.classList.remove("show"); return; }
+  strip.classList.add("show");
+  const a = BASELINE_A.res, b = LAST_RES;
+  const ratioPi = b.PiActive / Math.max(a.PiActive, 1e-6);
+  const rTxt = ratioPi >= 1 ? `&times;${ratioPi.toFixed(2)}` : `&divide;${(1 / ratioPi).toFixed(2)}`;
+  document.getElementById("abMetrics").innerHTML = `
+    <strong>A &rarr; B:</strong>
+    <span>${escXml(BASELINE_A.params.label)} &rarr; ${escXml(LAST_PARAMS.label)}</span>
+    <span class="ab-tag">Bi<sub>&perp;</sub>: ${a.Bi_perp.toFixed(2)} &rarr; ${b.Bi_perp.toFixed(2)}</span>
+    <span class="ab-tag">Fo<sub>&tau;</sub>: ${a.FoTau.toFixed(3)} &rarr; ${b.FoTau.toFixed(3)}</span>
+    <span class="ab-tag">&Pi;<sub>fault</sub>: ${fmtPi(a.PiActive)} &rarr; ${fmtPi(b.PiActive)} (${rTxt})</span>
+    <span class="ab-tag">${a.phaseActive} &rarr; ${b.phaseActive}</span>
+  `;
+}
+
+function switchTab(id) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + id));
+}
+
+function flashBtn(id, txt) {
+  const b = document.getElementById(id), old = b.innerHTML;
+  b.textContent = txt;
+  setTimeout(() => { b.innerHTML = old; }, 1400);
+}
+
+function copyShareLink() {
+  const url = buildShareURL(LAST_PARAMS);
+  navigator.clipboard?.writeText(url).catch(() => {});
+  flashBtn("btnShare", LANG === "zh" ? "链接已复制 ✓" : "Link Copied ✓");
 }
 
 function copyCLI() {
-  navigator.clipboard.writeText(document.getElementById("cliPreview").textContent);
-  const b = document.getElementById("btnCopy");
-  const old = b.textContent;
-  b.textContent = LANG === "zh" ? "已复制 ✓" : "Copied ✓";
-  setTimeout(() => b.textContent = old, 1400);
+  navigator.clipboard?.writeText(document.getElementById("cliPreview").textContent).catch(() => {});
+  flashBtn("btnCopyCli", LANG === "zh" ? "已复制 ✓" : "Copied ✓");
+}
+
+function copyText(srcId, btnId) {
+  navigator.clipboard?.writeText(document.getElementById(srcId).textContent).catch(() => {});
+  flashBtn(btnId, LANG === "zh" ? "已复制 ✓" : "Copied ✓");
 }
 
 function downloadJSON() {
-  const payload = { inputs: LAST_PARAMS, audit_results: LAST_RES };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ inputs: LAST_PARAMS, audit_results: LAST_RES, baseline_A: BASELINE_A }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "battery_observability_audit.json";
+  a.download = `battery_observability_${(LAST_PARAMS.preset || "custom")}.json`;
   a.click();
 }
 
-// Initialize on 280 Ah Liquid preset
-applyPreset("280ah-liquid");
+function openCiteModal() { document.getElementById("citeModal").classList.add("open"); }
+function closeCiteModal() { document.getElementById("citeModal").classList.remove("open"); }
+
+// ============================================================================
+// 9. 1-PAGE 16:9 AUDIT REPORT CARD (PURE VECTOR 1600x900 -> 3200x1800 PNG + PDF)
+// ============================================================================
+function wrapText(str, maxChars) {
+  const isZh = /[\u4e00-\u9fa5]/.test(str);
+  const lines = [];
+  if (isZh) {
+    let cur = "", w = 0;
+    for (const ch of str) {
+      const cw = ch.charCodeAt(0) > 127 ? 1.0 : 0.54;
+      if (w + cw > maxChars) { lines.push(cur); cur = ch; w = cw; }
+      else { cur += ch; w += cw; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  const words = str.split(/\s+/);
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > maxChars) { if (cur) lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function buildAuditCardSVG() {
+  const p = LAST_PARAMS, r = LAST_RES, nar = getPhaseNarrative(r, p);
+  const ph = r.phaseActive;
+  const col = ph === "Phase I" ? "#0f8b6d" : (ph === "Phase II" ? "#d9822b" : "#c84b31");
+  const bgTint = ph === "Phase I" ? "#ecfdf5" : (ph === "Phase II" ? "#fffbeb" : "#fef2f2");
+  const bdTint = ph === "Phase I" ? "#a7f3d0" : (ph === "Phase II" ? "#fde68a" : "#fecaca");
+  const today = new Date().toISOString().slice(0, 10);
+  const dims = p.form === "box"
+    ? `${p.Lx_mm} × ${p.Ly_mm} × ${p.Lz_mm} mm`
+    : `Ø${p.D_mm} × ${p.H_mm} mm`;
+  const shareUrl = buildShareURL(p);
+
+  const fontSans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif";
+  const fontMono = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+
+  // Build map inner SVG scaled inside left column (x=36..876, y=156..748)
+  const mapInner = buildPhaseMapSVGContent(r, p, {
+    W: 820, H: 460, ml: 66, mr: 76, mt: 22, mb: 46, interactive: false, markerId: "abArrowCard"
+  });
+
+  // Scorecard data
+  const infoLossPct = (100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1);
+  const tEisMin = (0.8 * r.tauD) / 60.0;
+  const pctBar = Math.min(100, Math.max(6, (Math.log10(Math.max(r.PiActive, 0.03)) - Math.log10(0.03)) / (Math.log10(25) - Math.log10(0.03)) * 100));
+
+  const cardTitle = LANG === "zh" ? "大电池热感知物理极限审计报告卡" : "Battery Thermal Observability Audit Card";
+  const cardSub = `${p.label}  ·  ${dims}  ·  ${p.chem} (T₂ = ${p.T2_C} °C)  ·  ${today}`;
+
+  const renderLines = (lines, x, y0, lh, size, fill) =>
+    lines.map((ln, i) => `<text x="${x}" y="${y0 + i * lh}" font-size="${size}" fill="${fill}" font-family="${fontSans}">${escXml(ln)}</text>`).join("");
+
+  const r1Lines = wrapText(nar.r1, LANG === "zh" ? 37 : 78).slice(0, 2);
+  const r2Lines = wrapText(nar.r2, LANG === "zh" ? 37 : 78).slice(0, 2);
+  const r3Lines = wrapText(nar.r3, LANG === "zh" ? 37 : 78).slice(0, 2);
+
+  const shortLbl = s => s.replace("EVE LF280K ", "").replace("Tesla ", "").replace("Tabless ", "").replace(" (Liquid)", " Liq").replace(" (Air)", " Air").replace(" (Immersion)", " Imm");
+  const abBanner = BASELINE_A
+    ? `<rect x="900" y="458" width="664" height="32" rx="7" fill="#0f172a"/>
+       <text x="916" y="479" font-size="12.2" font-weight="700" fill="#f8fafc" font-family="${fontMono}">A→B: ${escXml(shortLbl(BASELINE_A.params.label))} → ${escXml(shortLbl(p.label))} | Bi: ${BASELINE_A.res.Bi_perp.toFixed(1)}→${r.Bi_perp.toFixed(1)} | Π: ${fmtPi(BASELINE_A.res.PiActive)}→${fmtPi(r.PiActive)}</text>`
+    : "";
+  const rulesY0 = BASELINE_A ? 502 : 470;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+    <rect width="1600" height="900" fill="#ffffff"/>
+
+    <!-- HEADER (12% = 108px) -->
+    <rect x="0" y="0" width="1600" height="106" fill="#0f172a"/>
+    <rect x="0" y="104" width="1600" height="4" fill="${col}"/>
+    <rect x="36" y="24" width="52" height="52" rx="12" fill="${col}"/>
+    <text x="62" y="59" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" font-family="${fontSans}">Bi</text>
+    <text x="106" y="52" font-size="26" font-weight="800" fill="#ffffff" font-family="${fontSans}">${escXml(cardTitle)}</text>
+    <text x="106" y="80" font-size="14.5" fill="#cbd5e1" font-family="${fontSans}">${escXml(cardSub)}</text>
+
+    <!-- Header Right Phase Badge -->
+    <rect x="1076" y="22" width="488" height="62" rx="12" fill="${bgTint}" stroke="${bdTint}" stroke-width="2"/>
+    <circle cx="1104" cy="53" r="8" fill="${col}"/>
+    <text x="1124" y="49" font-size="17.2" font-weight="800" fill="#0f172a" font-family="${fontSans}">${escXml(nar.title)}</text>
+    <text x="1124" y="72" font-size="13.5" font-weight="700" fill="${col}" font-family="${fontMono}">Π<tspan baseline-shift="sub" font-size="72%">fault</tspan> = ${fmtPi(r.PiActive)}  (${p.driftMode ? (LANG === "zh" ? "含包级漂移" : "drift-aware") : (LANG === "zh" ? "无漂移基准" : "clean baseline")})</text>
+
+    <!-- LEFT 54%: UNIVERSAL DESIGN MAP -->
+    <rect x="36" y="128" width="840" height="638" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="58" y="160" font-size="16" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "通用 (Bi⊥, Fo, Π) 可观性设计相图（22 款参考电芯对比）" : "Universal (Bi⊥, Fo, Π) Design Map vs 22 Reference Cells"}</text>
+    <!-- Mini legend -->
+    <circle cx="576" cy="154" r="5" fill="#0f8b6d" stroke="#0f172a" stroke-width="1"/>
+    <text x="587" y="159" font-size="12" fill="#475569" font-family="${fontSans}">Phase I (7)</text>
+    <rect x="660" y="149" width="10" height="10" fill="#d9822b" stroke="#0f172a" stroke-width="1"/>
+    <text x="676" y="159" font-size="12" fill="#475569" font-family="${fontSans}">Phase II (9)</text>
+    <polygon points="760,148 766,154 760,160 754,154" fill="#c84b31" stroke="#0f172a" stroke-width="1"/>
+    <text x="772" y="159" font-size="12" fill="#475569" font-family="${fontSans}">Phase III (6)</text>
+
+    <g transform="translate(46, 178)">${mapInner}</g>
+
+    <!-- Map caption strip inside left box -->
+    <rect x="58" y="660" width="796" height="84" rx="10" fill="${bgTint}" stroke="${bdTint}" stroke-width="1.2"/>
+    <text x="76" y="688" font-size="14" font-weight="750" fill="${col}" font-family="${fontSans}">${LANG === "zh" ? "物理判据结论" : "Physical Verdict"}:</text>
+    ${renderLines(wrapText(nar.sent, LANG === "zh" ? 46 : 92).slice(0, 2), 76, 712, 21, 13.5, "#1e293b")}
+
+    <!-- RIGHT 46%: 2x2 SCORECARD + SPECS + 3 BMS RULES -->
+    <!-- Card 1: Lock 1 Bi -->
+    <rect x="900" y="128" width="322" height="118" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="918" y="154" font-size="12.5" font-weight="700" fill="#64748b" font-family="${fontSans}">${LANG === "zh" ? "物理锁 1 · 毕奥数" : "LOCK 1 · BIOT NUMBER"} Bi<tspan baseline-shift="sub" font-size="72%">⊥</tspan></text>
+    <text x="918" y="196" font-size="32" font-weight="800" fill="#0f172a" font-family="${fontMono}">${r.Bi_perp.toFixed(2)}</text>
+    <text x="918" y="226" font-size="13" fill="#475569" font-family="${fontSans}">${LANG === "zh" ? `壳/芯保留 ${(100*r.surfRatio).toFixed(1)}% · 信息损失 ${infoLossPct}%` : `Surf/core ${(100*r.surfRatio).toFixed(1)}% · Info loss ${infoLossPct}%`}</text>
+
+    <!-- Card 2: Lock 2 Fo -->
+    <rect x="1242" y="128" width="322" height="118" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="1260" y="154" font-size="12.5" font-weight="700" fill="#64748b" font-family="${fontSans}">${LANG === "zh" ? "物理锁 2 · 傅里叶数" : "LOCK 2 · FOURIER"} Fo<tspan baseline-shift="sub" font-size="72%">τ</tspan></text>
+    <text x="1260" y="196" font-size="32" font-weight="800" fill="#0f172a" font-family="${fontMono}">${r.FoTau < 1 ? r.FoTau.toFixed(4) : r.FoTau.toFixed(2)}</text>
+    <text x="1260" y="226" font-size="13" fill="#475569" font-family="${fontSans}">${LANG === "zh" ? `穿壳时间 τ` : `Crossing time τ`}<tspan baseline-shift="sub" font-size="72%">D</tspan> = ${(r.tauD / 60).toFixed(1)} min (${Math.round(r.tauD)} s)</text>
+
+    <!-- Card 3: Power Ceiling -->
+    <rect x="900" y="262" width="322" height="118" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="918" y="288" font-size="12.5" font-weight="700" fill="#64748b" font-family="${fontSans}">${LANG === "zh" ? "最小可检 / 失控临界功率" : "DETECTABLE / CRITICAL POWER"}</text>
+    <text x="918" y="328" font-size="27" font-weight="800" fill="#0f172a" font-family="${fontMono}">${fmtP(r.PminClean)} / ${fmtP(r.Pcrit)} W</text>
+    <text x="918" y="352" font-size="12.5" fill="#475569" font-family="${fontSans}">${LANG === "zh" ? `含漂移 P` : `With drift P`}<tspan baseline-shift="sub" font-size="72%">min</tspan> = ${fmtP(r.PminNuis)} W</text>
+    <rect x="918" y="362" width="286" height="7" rx="3.5" fill="#e2e8f0"/>
+    <rect x="918" y="362" width="${(286 * pctBar / 100).toFixed(1)}" height="7" rx="3.5" fill="${col}"/>
+
+    <!-- Card 4: Safety Ratio & EIS Gate -->
+    <rect x="1242" y="262" width="322" height="118" rx="12" fill="${bgTint}" stroke="${bdTint}" stroke-width="1.5"/>
+    <text x="1260" y="288" font-size="12.5" font-weight="700" fill="${col}" font-family="${fontSans}">${LANG === "zh" ? "安全可观比 &amp; EIS 窗口" : "SAFETY RATIO &amp; EIS GATE"}</text>
+    <text x="1260" y="328" font-size="28" font-weight="800" fill="${col}" font-family="${fontMono}">Π = ${fmtPi(r.PiClean)} <tspan font-size="14.5" fill="#475569">(${LANG === "zh" ? "含漂移" : "drift"} ${fmtPi(r.PiNuis)})</tspan></text>
+    <text x="1260" y="358" font-size="12.5" fill="#334155" font-family="${fontSans}">${LANG === "zh" ? `EIS 准稳态 (Fo≥0.8): ${tEisMin.toFixed(1)} min` : `EIS quasi-steady (Fo≥0.8): ${tEisMin.toFixed(1)} min`}</text>
+
+    <!-- Input Spec Strip -->
+    <rect x="900" y="394" width="664" height="54" rx="9" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="918" y="416" font-size="12.5" font-weight="700" fill="#334155" font-family="${fontMono}">h<tspan baseline-shift="sub" font-size="72%">eff</tspan>=${p.h_eff.toFixed(0)} W/m²K · k<tspan baseline-shift="sub" font-size="72%">⊥</tspan>/k<tspan baseline-shift="sub" font-size="72%">∥</tspan>=${p.k_perp}/${p.k_para} W/mK · ρc<tspan baseline-shift="sub" font-size="72%">p</tspan>=${(p.rho_cp/1e6).toFixed(2)} MJ/m³K</text>
+    <text x="918" y="437" font-size="12.5" fill="#475569" font-family="${fontMono}">τ=${p.tau_s} s · σ<tspan baseline-shift="sub" font-size="72%">T</tspan>=${p.sigma_T} °C · r<tspan baseline-shift="sub" font-size="72%">0</tspan>=${p.r0_mm} mm · P<tspan baseline-shift="sub" font-size="72%">FA</tspan>=10<tspan dy="-4" font-size="9">-4</tspan><tspan dy="4"> · P</tspan><tspan baseline-shift="sub" font-size="72%">D</tspan>=0.99</text>
+
+    ${abBanner}
+
+    <!-- 3 Numbered BMS Co-Design Recommendations -->
+    <rect x="900" y="${rulesY0}" width="664" height="${766 - rulesY0}" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="920" y="${rulesY0 + 28}" font-size="15" font-weight="800" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "BMS 传感–散热协同设计建议" : "Actionable BMS Sensing–Cooling Co-Design Rules"}</text>
+
+    <!-- Rule 1 -->
+    <rect x="920" y="${rulesY0 + 42}" width="22" height="22" rx="6" fill="#0f172a"/>
+    <text x="931" y="${rulesY0 + 58}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" font-family="${fontSans}">1</text>
+    <text x="952" y="${rulesY0 + 58}" font-size="13.5" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "测温点布设与对称消偏" : "Thermistor Placement & Symmetry"}</text>
+    ${renderLines(r1Lines, 952, rulesY0 + 78, 19, 12.6, "#475569")}
+
+    <!-- Rule 2 -->
+    <rect x="920" y="${rulesY0 + 114}" width="22" height="22" rx="6" fill="#0f172a"/>
+    <text x="931" y="${rulesY0 + 130}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" font-family="${fontSans}">2</text>
+    <text x="952" y="${rulesY0 + 130}" font-size="13.5" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "体积 EIS 无参芯温追踪" : "Cooling-Invariant Core Tracking (Bulk EIS)"}</text>
+    ${renderLines(r2Lines, 952, rulesY0 + 150, 19, 12.6, "#475569")}
+
+    <!-- Rule 3 -->
+    <rect x="920" y="${rulesY0 + 186}" width="22" height="22" rx="6" fill="#0f172a"/>
+    <text x="931" y="${rulesY0 + 202}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" font-family="${fontSans}">3</text>
+    <text x="952" y="${rulesY0 + 202}" font-size="13.5" font-weight="750" fill="#0f172a" font-family="${fontSans}">${LANG === "zh" ? "局部内短路非热旁路" : "Two-Tier Non-Thermal Fault Bypass"}</text>
+    ${renderLines(r3Lines, 952, rulesY0 + 222, 19, 12.6, "#475569")}
+
+    <!-- FOOTER (12% = 114px) -->
+    <rect x="0" y="786" width="1600" height="114" fill="#f8fafc"/>
+    <line x1="0" y1="786" x2="1600" y2="786" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="36" y="818" font-size="14" font-weight="750" fill="#0f172a" font-family="${fontSans}">Unified Finite-Domain 3D Robin FVM (64³ / 64×64) · Companion to "Physical limits of thermal sensing in large-format batteries"</text>
+    <text x="36" y="844" font-size="12.5" fill="#475569" font-family="${fontMono}">I<tspan baseline-shift="sub" font-size="72%">surf</tspan> ∝ Bi<tspan baseline-shift="sub" font-size="72%">⊥</tspan>⁻²  ·  P<tspan baseline-shift="sub" font-size="72%">min</tspan>(τ) ∝ [(1 + 2Bi<tspan baseline-shift="sub" font-size="72%">⊥</tspan>Fo<tspan baseline-shift="sub" font-size="72%">τ</tspan>)/(a√τ Fo<tspan baseline-shift="sub" font-size="72%">τ</tspan>²)] exp(1/4Fo<tspan baseline-shift="sub" font-size="72%">τ</tspan>)  ·  T<tspan baseline-shift="sub" font-size="72%">core</tspan> = (1 + d/2)T<tspan baseline-shift="sub" font-size="72%">EIS</tspan> − (d/2)T<tspan baseline-shift="sub" font-size="72%">surf</tspan></text>
+    <text x="36" y="872" font-size="12.5" font-weight="600" fill="#1d4ed8" font-family="${fontMono}">https://zhouyufzu.github.io/battery-thermal-observability/</text>
+
+    <!-- Crisp Vector QR Code (Scans straight back to this exact config URL!) -->
+    <text x="1454" y="840" text-anchor="end" font-size="12" font-weight="700" fill="#334155" font-family="${fontSans}">${LANG === "zh" ? "扫码复现当前配置" : "Scan to Reopen"}</text>
+    <text x="1454" y="859" text-anchor="end" font-size="11" fill="#64748b" font-family="${fontSans}">${LANG === "zh" ? "含完整电芯参数" : "Live Deep Link"}</text>
+    ${QRGen.toSVGGroup(shareUrl, 1474, 798, 90)}
+  </svg>`;
+}
+
+function openCardModal() {
+  const svgStr = buildAuditCardSVG();
+  document.getElementById("cardPreviewWrap").innerHTML = svgStr;
+  document.getElementById("printAuditSheet").innerHTML = svgStr;
+  document.getElementById("cardModal").classList.add("open");
+}
+function closeCardModal() { document.getElementById("cardModal").classList.remove("open"); }
+
+function printAuditCard() {
+  const svgStr = buildAuditCardSVG();
+  document.getElementById("printAuditSheet").innerHTML = svgStr;
+  window.print();
+}
+
+function downloadAuditCardPNG() {
+  const svgStr = buildAuditCardSVG();
+  const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 3200; canvas.height = 1800; // 2x Retina 16:9
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 3200, 1800);
+    ctx.drawImage(img, 0, 0, 3200, 1800);
+    URL.revokeObjectURL(url);
+    const a = document.createElement("a");
+    a.download = `Battery_Observability_Audit_${(LAST_PARAMS.preset || "custom")}_${LANG}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    flashBtn("btnDownloadPng", LANG === "zh" ? "已导出 3200×1800 PNG ✓" : "Exported 3200×1800 PNG ✓");
+  };
+  img.src = url;
+}
+
+// Initialize from URL query string or default 280 Ah Liquid
+if (!loadFromURL()) applyPreset("280ah-liquid", true);
+runAudit();
 </script>
 </body>
 </html>

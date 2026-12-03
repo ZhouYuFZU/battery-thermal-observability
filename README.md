@@ -1,28 +1,28 @@
 # Battery Thermal Observability Auditor
 
+**Live Web App:** https://zhouyufzu.github.io/battery-thermal-observability/
 
-
-> **Live Interactive Web Tool (No Install Required):** [Launch Battery Thermal Observability Auditor](https://zhouyufzu.github.io/battery-thermal-observability/)
-
-Companion open-source web app and 1-second CLI audit tool for:
+Companion open-source interactive web app and 1-second CLI audit tool for:
 > **Physical limits of thermal sensing in large-format batteries**
 
-## Interactive Web App (GitHub Pages)
+## Interactive Web App (Zero-Install, 100% Client-Side)
 
-Once GitHub Pages is enabled for this repository (`Settings -> Pages -> Deploy from a branch -> main / (root)`), readers can open the interactive auditor directly in any browser with zero installation:
+Open the auditor directly in any desktop or mobile browser at **[zhouyufzu.github.io/battery-thermal-observability](https://zhouyufzu.github.io/battery-thermal-observability/)**:
 
-- **100% client-side 3D finite-volume solver** (`64³` Cartesian / `64×64` axisymmetric cylindrical) verified against `audit_battery_pack.py` across all 9 commercial & next-generation presets (`< 0.02%` numerical difference, ~60 ms runtime).
-- Real-time **$(Bi_\perp, Fo_\tau, \Pi_{\mathrm{fault}})$** screening, heat crossing time $\tau_D$, and interactive **22-cell Universal Design Map** with bilingual **EN / 中文** toggle.
-- Supports both direct `h_eff` and full cooling-stack resistance (`h_cool + TIM + R_cont`) including cold-plate sensor attenuation multipliers.
+- **Unified Finite-Domain 3D Robin FVM Solver (`64³` Cartesian / `64×64` axisymmetric cylindrical)**: Evaluates both $P_{\min}(\tau)$ and chemistry-calibrated $P_{\mathrm{crit}}(T_2)$ inside the identical finite-domain Robin model (`< 0.1%` parity with `audit_battery_pack.py`), recovering the exact 22-cell reference partition (**7 Phase I / 9 Phase II / 6 Phase III**, including **Tesla 4680 Immersion** in Phase III via cooling pinning and **EVE 280 Ah Air** in Phase III via slow diffusion).
+- **Interactive $(Bi_\perp, Fo_\tau, \Pi_{\mathrm{fault}})$ Design Map & A/B Comparison**: Pin any baseline design (**A**) and adjust geometry, cooling stack (`h_cool + TIM + R_cont`), or chemistry to visualize the live **A → B** trajectory vector across the 22 reference cells.
+- **1-Page 16:9 Engineering Audit Report Card**: One-click export of a `3200 × 1800 px` Retina PNG (or A4 landscape PDF) combining the high-res phase map, 2×2 physical diagnostics scorecard, 3 BMS co-design rules, and an offline-generated QR code linking straight back to the exact cell configuration.
+- **Shareable Deep Links, Bilingual EN / 中文 Toggle & BibTeX Citation**: Every custom parameter change syncs automatically into a shareable URL.
 
 ## Command-Line Tool (`audit_battery_pack.py`)
 
 ```bash
 pip install -r requirements.txt
 
-# Audit built-in commercial presets
+# Audit built-in commercial & next-generation presets
 python audit_battery_pack.py --preset 280ah-liquid
 python audit_battery_pack.py --preset 280ah-air
+python audit_battery_pack.py --preset 4680-immersion
 python audit_battery_pack.py --preset 587ah
 
 # Audit a custom prismatic pack with explicit TIM and contact resistance
@@ -34,10 +34,12 @@ python audit_battery_pack.py --form box --Lx_mm 71 --Ly_mm 174 --Lz_mm 207 \
 
 ## Governing Physical Laws
 
-1. **Cooling boundary lock**: $\Delta T_{\mathrm{surf}}/\Delta T_{\mathrm{core}} = (1 + Bi_\perp/2)^{-1}$, boundary Fisher information $I_{\mathrm{surf}} \propto Bi_\perp^{-2}$.
-2. **Diffusive thickness wall**: $P_{\min}(\tau) \propto (1 + Bi_\perp)\exp(1/(4Fo_\tau))$ for $Fo_\tau \ll 1$.
-3. **Cooling-invariant bulk EIS closure**: $T_{\mathrm{core}} = (1 + d/2)T_{\mathrm{EIS}} - (d/2)T_{\mathrm{surf}}$ ($Fo \ge 0.8$).
-4. **Universal safety observability ratio**: $\Pi_{\mathrm{fault}} = P_{\min}(\tau)/P_{\mathrm{crit}}(T_2) \ge 1$ defines Phase III surface blindness.
+1. **Cooling boundary lock (Theorem 1)**: $\Delta T_{\mathrm{surf}}/\Delta T_{\mathrm{core}} = (1 + Bi_\perp/2)^{-1}$, with asymptotic boundary Fisher information $I_{\mathrm{surf}} \propto Bi_\perp^{-2}$ at strongly cooled monitored boundaries under fixed noise.
+2. **Diffusive thickness wall (Theorem 2)**: For a sustained step fault in the short-time regime ($Fo_\tau \ll 1$),
+   $$P_{\min}(\tau) \propto \frac{1 + 2Bi_\perp Fo_\tau}{a\sqrt{\tau}\,Fo_\tau^{2}}\exp\!\left(\frac{1}{4Fo_\tau}\right),$$
+   which reduces to $(1 + 2Bi_\perp Fo_\tau)Fo_\tau^{-5/2}\exp(1/(4Fo_\tau))$ at fixed half-thickness $a$, and to $(1 + 2Bi_\perp Fo_\tau)Fo_\tau^{-3/2}\exp(1/(4Fo_\tau))$ at fixed warning window $\tau$.
+3. **Cooling-invariant bulk EIS closure (Theorem 4)**: $T_{\mathrm{core}} = (1 + d/2)T_{\mathrm{EIS}} - (d/2)T_{\mathrm{surf}}$ ($d = 1$ slab, $d = 2$ cylinder), holding within `< 0.8%` transient error in the step-heating quasi-steady window ($Fo \ge 0.8$).
+4. **Universal safety observability ratio**: $\Pi_{\mathrm{fault}} \equiv P_{\min}(\tau)/P_{\mathrm{crit}}(T_2) \ge 1$ defines Phase III surface blindness under the unified finite-domain Robin protocol ($\tau = 300\text{ s}$, $r_0 = 2.5\text{ mm}$, $P_{\mathrm{FA}} = 10^{-4}$, $P_D = 0.99$).
 
 ## License
 
