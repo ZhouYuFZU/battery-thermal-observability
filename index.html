@@ -590,46 +590,26 @@
 
   <!-- RIGHT CORE CANVAS -->
   <main class="right-col">
-    <!-- Single-row Verdict Strip + Case Identity + 3-Power Strip -->
+    <!-- Ultra-Clean Single-Row Verdict Strip -->
     <section id="verdictStrip" class="verdict-strip p3">
       <div class="verdict-main">
-        <div class="case-id-line">
-          <span id="caseIdText">EVE LF280K 280 Ah (Liquid) · 71 × 173 × 207 mm</span>
-          <span id="boundaryTag" class="boundary-tag" style="display:none;"></span>
-        </div>
         <div class="verdict-title-row">
           <span class="phase-pill" id="phasePill"><span class="phase-dot" style="background:var(--p3);"></span> Phase III — Surface-Blind</span>
+          <span id="caseChip" style="font-size:0.73rem;font-weight:600;color:var(--subtle);"></span>
+          <span id="boundaryTag" class="boundary-tag" style="display:none;"></span>
         </div>
         <div class="verdict-sentence" id="verdictSentence"></div>
       </div>
       <div class="verdict-right">
         <div class="pi-hero">
-          <div class="pi-hero-lbl">&Pi;<sub>fault</sub></div>
+          <div class="pi-hero-lbl" id="piHeroLbl">&Pi;<sub>fault</sub></div>
           <div class="pi-hero-val" id="piHeroVal" style="color:var(--p3);">13.20</div>
         </div>
         <div class="quick-btns">
-          <button class="btn-sm mobile-jump" onclick="document.getElementById('paramsPanel').scrollIntoView({behavior:'smooth'})" data-i18n="btnJumpParams">Edit Params &darr;</button>
-          <button class="btn-sm" id="btnPinAB" onclick="togglePinA()" data-i18n="btnPinA">Pin Baseline A</button>
-          <button class="btn-sm" id="btnShare" onclick="copyShareLink()" data-i18n="btnShare">Copy Share Link</button>
-          <button class="btn-sm" onclick="openCardModal()" data-i18n="btnCardSm">Audit Card</button>
+          <button class="btn-sm mobile-jump" onclick="document.getElementById('paramsPanel').scrollIntoView({behavior:'smooth'})" data-i18n="btnJumpParams">Edit &darr;</button>
+          <button class="btn-sm" id="btnPinAB" onclick="togglePinA()" data-i18n="btnPinA">Compare A/B</button>
+          <button class="btn-sm" id="btnShare" onclick="copyShareLink()" data-i18n="btnShare">Share</button>
         </div>
-      </div>
-      <div class="power-trio">
-        <div class="pt-cell">
-          <div class="pt-lbl" data-i18n="ptClean">Min detectable P<sub>min</sub> (clean)</div>
-          <div class="pt-val" id="ptValClean">574 W</div>
-        </div>
-        <div class="pt-cell">
-          <div class="pt-lbl" data-i18n="ptDrift">Min detectable P<sub>min</sub> (drift)</div>
-          <div class="pt-val" id="ptValDrift">815 W</div>
-        </div>
-        <div class="pt-cell">
-          <div class="pt-lbl" data-i18n="ptCrit">ARC T<sub>2</sub> reference power P<sub>crit</sub></div>
-          <div class="pt-val" id="ptValCrit">61.8 W</div>
-        </div>
-      </div>
-      <div class="proto-strip">
-        <button class="proto-btn" id="protoSummary" onclick="openAdvProtocol()"></button>
       </div>
     </section>
 
@@ -1379,10 +1359,10 @@ const I18N = {
     advBms: "BMS &amp; Fault Protocol", lblT2: "Custom ARC T<sub>2</sub> (&deg;C)",
     lblTau: "Warning window &tau; (s)", lblSig: "Sensor noise &sigma;<sub>T</sub> (&deg;C)", lblR0: "Defect radius r<sub>0</sub> (mm)",
     lblDrift: "Include pack drift (&plusmn;15% heating, &plusmn;0.5 &deg;C ambient)",
-    btnPinA: "Pin Baseline A", btnPinnedA: "Pinned A (Click to Update)", btnShare: "Copy Share Link", btnCardSm: "Audit Card", btnClearAB: "Clear A/B",
-    mapTitle: "Universal (Bi<sub>&perp;</sub>, Fo, &Pi;<sub>fault</sub>) Design Map — Your Pack vs 22 Reference Cells",
-    legP1: "Phase I (7)", legP2: "Phase II (9)", legP3: "Phase III (6)", legStar: "Your pack",
-    tabDiag: "Physical Diagnostics", tabRules: "BMS Co-Design Rules", tabRepro: "Reproduce &amp; Governing Laws",
+    btnPinA: "Compare A/B", btnPinnedA: "Pinned A (Update)", btnShare: "Share Link", btnCardSm: "Audit Card", btnClearAB: "Clear A/B",
+    mapTitle: "Universal Design Map — Your Cell vs 22 Commercial &amp; Next-Gen Cells",
+    legP1: "Phase I (7)", legP2: "Phase II (9)", legP3: "Phase III (6)", legStar: "Your cell",
+    tabDiag: "Diagnostics", tabRules: "BMS Playbook", tabRepro: "Reproduce &amp; Physics",
     scBiLbl: "Lock 1 &middot; Biot Number Bi<sub>&perp;</sub>", scFoLbl: "Lock 2 &middot; Fourier Number Fo<sub>&tau;</sub>",
     scPLbl: "Fault Power Ceiling P<sub>min</sub> / P<sub>crit</sub>", scEisLbl: "Bulk EIS Quasi-Steady Window",
     rx1Title: "Placement &amp; Symmetry", rx2Title: "Core Tracking via Bulk EIS", rx3Title: "Pinpoint Short Bypass",
@@ -1421,10 +1401,10 @@ const I18N = {
     advBms: "BMS 预警与故障协议", lblT2: "自定义 ARC 阈值 T<sub>2</sub> (&deg;C)",
     lblTau: "预警时间窗口 &tau; (s)", lblSig: "测温噪声 &sigma;<sub>T</sub> (&deg;C)", lblR0: "短路源半径 r<sub>0</sub> (mm)",
     lblDrift: "计入真实包级漂移（&plusmn;15% 产热，&plusmn;0.5 &deg;C 环温）",
-    btnPinA: "固定对比基准 A", btnPinnedA: "已固定 A（点此更新）", btnShare: "复制分享链接", btnCardSm: "审计卡片", btnClearAB: "清除 A/B",
-    mapTitle: "通用 (Bi<sub>&perp;</sub>, Fo, &Pi;<sub>fault</sub>) 设计相图 — 当前设计 vs 22 款参考电芯",
-    legP1: "Phase I 可观 (7)", legP2: "Phase II 过渡 (9)", legP3: "Phase III 致盲 (6)", legStar: "当前设计",
-    tabDiag: "物理诊断指标", tabRules: "BMS 协同设计建议", tabRepro: "复现与控制物理律",
+    btnPinA: "对比 A/B", btnPinnedA: "已固定 A（更新）", btnShare: "分享链接", btnCardSm: "审计卡片", btnClearAB: "清除对比",
+    mapTitle: "通用设计相图 — 当前电芯 vs 22 款代表电芯",
+    legP1: "Phase I 可观 (7)", legP2: "Phase II 过渡 (9)", legP3: "Phase III 致盲 (6)", legStar: "当前电芯",
+    tabDiag: "关键诊断数据", tabRules: "BMS 怎么改", tabRepro: "复现与原理",
     scBiLbl: "物理锁 1 &middot; 毕奥数 Bi<sub>&perp;</sub>", scFoLbl: "物理锁 2 &middot; 傅里叶数 Fo<sub>&tau;</sub>",
     scPLbl: "最小可检 / 失控临界功率 P<sub>min</sub> / P<sub>crit</sub>", scEisLbl: "体积 EIS 准稳态窗口",
     rx1Title: "测温点布设与对称消偏", rx2Title: "体积 EIS 无参芯温追踪", rx3Title: "局部内短路非热旁路",
@@ -1872,53 +1852,52 @@ function drawPhaseMap(res, params) {
 // ============================================================================
 function getPhaseNarrative(r, p) {
   const ph = r.phaseActive;
+  const ratio = r.PiActive >= 1 ? `${r.PiActive >= 10 ? r.PiActive.toFixed(1) : r.PiActive.toFixed(2)}×` : `${(1 / Math.max(r.PiActive, 1e-4)).toFixed(0)}×`;
   if (LANG === "zh") {
-    const title = ph === "Phase I" ? "Phase I — 壳表可观区" : (ph === "Phase II" ? "Phase II — 过渡 / 需辅助传感" : "Phase III — 壳表致盲区（必配非热旁路）");
+    const title = ph === "Phase I" ? "Phase I · 壳表能看见" : (ph === "Phase II" ? "Phase II · 强冷却过渡区" : "Phase III · 壳表看不见（需非热旁路）");
     let sent;
     if (ph === "Phase III") {
-      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = `在当前 ${p.tau_s} s 窗内慢扩散主导致盲：最小可检功率 (${fmtP(r.PminActive)} W) 超过 ARC 参考功率 (${fmtP(r.Pcrit)} W)，即使风冷较弱也存在盲区。`;
-      else if (r.FoTau < 0.15) sent = `在当前 ${p.tau_s} s 窗内双物理锁关闭：最小可检功率 (${fmtP(r.PminActive)} W) 远高于 ARC 参考功率 (${fmtP(r.Pcrit)} W)，壳表温升无法及时预警。`;
-      else sent = `在当前 ${p.tau_s} s 窗内强冷却主导致盲：最小可检功率 (${fmtP(r.PminActive)} W) 高于 ARC 参考功率 (${fmtP(r.Pcrit)} W)，高 Bi⊥ 散热抹除壳表信号。`;
+      const lock = (r.FoTau < 0.15 && r.Bi_perp < 2.0) ? "电芯太厚、热量传不出来" : (r.FoTau < 0.15 ? "强冷却 + 慢扩散双锁死" : "冷却太强、外壳温升被压平");
+      sent = `外壳要 ${fmtP(r.PminActive)} W 才能察觉，但 ${fmtP(r.Pcrit)} W 核心就已失控（超限 ${ratio}）— ${lock}。`;
     } else if (ph === "Phase II") {
-      sent = `在当前 ${p.tau_s} s 窗内处于强冷却过渡区：Pmin (${fmtP(r.PminActive)} W) 仍低于 Pcrit (${fmtP(r.Pcrit)} W)，但高 Bi⊥ 下纯壳表模型对流量漂移高度敏感。`;
+      sent = `外壳 ${fmtP(r.PminActive)} W 可察觉（低于 ${fmtP(r.Pcrit)} W 失控阈值），但强冷却下表温衰减大，变流量工况极易滞后。`;
     } else {
-      sent = `在当前 ${p.tau_s} s 窗内可检功率 (${fmtP(r.PminActive)} W) 显著低于模型热点达 ARC T2 参考功率 (${fmtP(r.Pcrit)} W)，外部热敏电阻在该协议下具备物理可观裕度。`;
+      sent = `外壳仅 ${fmtP(r.PminActive)} W 即可察觉，远低于 ${fmtP(r.Pcrit)} W 失控阈值（${ratio} 裕度）— 常规外贴 NTC 够用。`;
     }
     const r1 = r.Bi_perp >= 2.0
-      ? `稳态壳表费舍尔信息已衰减 ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%。严禁将安全 NTC 贴在液冷板外侧；不对称双面冷却时取对置面均值消偏。`
-      : `稳态壳/芯温升保留率 ${(100 * r.surfRatio).toFixed(1)}%，稀疏外贴 NTC（1–2 颗）+ 物理观测器即可稳定追踪。`;
+      ? `强冷却已抹掉 ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}% 稳态壳表信息。安全 NTC 切勿贴在液冷板上；双面冷却不对称时取对置面均值。`
+      : `稳态壳表保留 ${(100 * r.surfRatio).toFixed(1)}% 核心温升，常规外贴 1–2 颗 NTC + 物理观测器即可。`;
     const r2 = ph === "Phase I"
-      ? `常规循环无需额外 EIS；极速快充内温监控可选用 200 Hz 相位 EIS（Fo ≥ 0.8 对应 ${(0.8 * r.tauD / 60).toFixed(1)} min）。`
-      : `复用 BMS 电压线注入 200 Hz–1 kHz 单频 EIS + 无参抛物线闭合（Fo ≥ 0.8 即 ${(0.8 * r.tauD / 60).toFixed(1)} min），配 25 °C 单点校准与 SOH 跟踪。`;
+      ? `普通循环无需 EIS；超快充芯温监控可选用 200 Hz 相位 EIS（约 ${(0.8 * r.tauD / 60).toFixed(1)} min 进入准稳态）。`
+      : `复用 BMS 电压采集线测 200 Hz–1 kHz 单频 EIS，配无参公式直接算芯温（约 ${(0.8 * r.tauD / 60).toFixed(1)} min 准稳态，加 25 °C 单点校准）。`;
     const r3 = ph === "Phase III"
-      ? "必配非热旁路：100–500 Hz 欧姆补偿电压 + 模组产气/气压或差分应变确认（>500 Ah 关键位配光纤）。"
+      ? "必加非热旁路：100–500 Hz 欧姆补偿高速电压 + 模组产气/气压或差分应变（>500 Ah 超厚电芯在关键位配光纤）。"
       : (ph === "Phase II"
-          ? "叠加高速欧姆补偿电压异常检测与模组产气/气压确认，弥补强液冷界面衰减与局部热稀释。"
-          : "热通道仍保留 >2× 失控前功率裕度，常规 BMS 电压 + 壳表热敏电阻即可覆盖。");
+          ? "叠加高速电压突变监测与模组产气/气压确认，防强液冷界面衰减漏报。"
+          : "热通道安全裕度充足，常规 BMS 电压 + 壳表温度告警即可。");
     return { title, sent, r1, r2, r3 };
   } else {
-    const title = ph === "Phase I" ? "Phase I — Surface-Observable" : (ph === "Phase II" ? "Phase II — Transitional Regime" : "Phase III — Surface-Blind (Bypass Required)");
+    const title = ph === "Phase I" ? "Phase I · Surface-Observable" : (ph === "Phase II" ? "Phase II · Transitional (Flow-Sensitive)" : "Phase III · Surface-Blind (Bypass Needed)");
     let sent;
     if (ph === "Phase III") {
-      if (r.FoTau < 0.15 && r.Bi_perp < 2.0) sent = `Diffusion-walled over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W) even under mild air cooling.`;
-      else if (r.FoTau < 0.15) sent = `Dual-locked over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W) due to cooling pinning and slow diffusion.`;
-      else sent = `Cooling-pinned over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) exceeds the ARC T2 reference (${fmtP(r.Pcrit)} W), creating a pre-trigger blind window.`;
+      const lock = (r.FoTau < 0.15 && r.Bi_perp < 2.0) ? "thick stack traps heat" : (r.FoTau < 0.15 ? "cooling pinning + slow diffusion" : "aggressive cooling pins casing flat");
+      sent = `Sensors need ${fmtP(r.PminActive)} W to react, while ${fmtP(r.Pcrit)} W already triggers runaway (${ratio} blind) — ${lock}.`;
     } else if (ph === "Phase II") {
-      sent = `Transitional over ${p.tau_s} s: detectable power (${fmtP(r.PminActive)} W) remains below Pcrit (${fmtP(r.Pcrit)} W), but high Bi⊥ degrades surface-only observers under flow shifts.`;
+      sent = `Detectable at ${fmtP(r.PminActive)} W (below ${fmtP(r.Pcrit)} W runaway), but strong cooling makes surface-only models lag on flow shifts.`;
     } else {
-      sent = `Observable under this ${p.tau_s} s protocol: detectable power (${fmtP(r.PminActive)} W) stays well below the ARC T2 reference threshold (${fmtP(r.Pcrit)} W).`;
+      sent = `Detectable at just ${fmtP(r.PminActive)} W vs ${fmtP(r.Pcrit)} W runaway (${ratio} margin) — sparse external NTCs suffice.`;
     }
     const r1 = r.Bi_perp >= 2.0
-      ? `Steady Fisher info drops ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}%. Keep safety NTCs off cold plates; average opposite faces under asymmetric cooling.`
-      : `Retains ${(100 * r.surfRatio).toFixed(1)}% of core rise at steady state. Sparse external thermistors (1–2 per cell) with a physics observer suffice.`;
+      ? `Strong cooling erases ${(100 * (1 - r.surfRatio * r.surfRatio)).toFixed(1)}% of boundary info. Keep safety NTCs off cold plates; average opposite faces.`
+      : `Casing retains ${(100 * r.surfRatio).toFixed(1)}% of core rise. 1–2 external thermistors with a physics observer suffice.`;
     const r2 = ph === "Phase I"
-      ? `Optional for nominal cycling; 200 Hz phase EIS can be added for ultra-fast charging (Fo ≥ 0.8 after ${(0.8 * r.tauD / 60).toFixed(1)} min).`
-      : `Inject 200 Hz–1 kHz EIS over sense wires with parabolic closure (Fo ≥ 0.8 after ${(0.8 * r.tauD / 60).toFixed(1)} min), 1-pt 25 °C offset + SOH tracking.`;
+      ? `Optional for normal cycling; add 200 Hz phase EIS for fast charging (quasi-steady after ${(0.8 * r.tauD / 60).toFixed(1)} min).`
+      : `Inject 200 Hz–1 kHz EIS over existing sense wires for cooling-invariant core tracking (after ${(0.8 * r.tauD / 60).toFixed(1)} min, 1-pt 25 °C offset).`;
     const r3 = ph === "Phase III"
       ? "Mandatory bypass: 100–500 Hz ohmic-compensated voltage + module off-gas/pressure or differential strain (sentinel fibres for >500 Ah)."
       : (ph === "Phase II"
-          ? "Pair surface NTCs with high-rate ohmic-compensated voltage and module off-gas/pressure to guard against localized shorts."
-          : "Thermal channel preserves >2× pre-runaway power margin; standard BMS voltage + thermal alarms suffice.");
+          ? "Pair surface NTCs with fast voltage-drop and module off-gas/pressure checks to catch localized shorts."
+          : "Thermal margin exceeds 2×; standard BMS voltage + thermistor alarms cover normal risk.");
     return { title, sent, r1, r2, r3 };
   }
 }
@@ -1938,13 +1917,15 @@ function runAudit() {
   // Topbar / panel runtime
   document.getElementById("solveTimeMeta").textContent = `${p.form === "box" ? "64³" : "64×64"} FVM · ${r.elapsedMs.toFixed(0)} ms`;
 
-  // Verdict Strip: Case ID, Boundary Note, 3-Power Strip & Protocol Chips
-  const dimsTxt = p.form === "box" ? `${p.Lx_mm} × ${p.Ly_mm} × ${p.Lz_mm} mm` : `Ø${p.D_mm} × ${p.H_mm} mm`;
-  document.getElementById("caseIdText").textContent = `${p.label} · ${dimsTxt} · h = ${p.h_eff.toFixed(0)} W m⁻² K⁻¹ · ${p.chem} (T₂ ${p.T2_C} °C)`;
+  // Clean Single-Row Verdict Strip
+  const dimsTxt = p.form === "box" ? `${p.Lx_mm} mm` : `Ø${p.D_mm}×${p.H_mm} mm`;
+  document.getElementById("caseChip").textContent = p.preset === "custom"
+    ? `· ${p.label} (h=${p.h_eff.toFixed(0)})`
+    : `· ${p.label} (${dimsTxt}, h=${p.h_eff.toFixed(0)})`;
   const bTag = document.getElementById("boundaryTag");
   if (r.PiActive >= 0.80 && r.PiActive <= 1.25) {
     bTag.style.display = "inline-block";
-    bTag.textContent = LANG === "zh" ? "临界区 (Π ≈ 1)：建议实测导热/接触热阻" : "Near boundary (Π ≈ 1): verify stack conductances";
+    bTag.textContent = LANG === "zh" ? "临界区 (Π≈1)" : "Near boundary (Π≈1)";
   } else {
     bTag.style.display = "none";
   }
@@ -1953,18 +1934,14 @@ function runAudit() {
   strip.className = `verdict-strip ${phClass}`;
   document.getElementById("phasePill").innerHTML = `<span class="phase-dot" style="background:${phCol};"></span> ${escXml(nar.title)}`;
   document.getElementById("verdictSentence").textContent = nar.sent;
+  document.getElementById("piHeroLbl").innerHTML = r.PiActive >= 1
+    ? (LANG === "zh" ? "&Pi;<sub>fault</sub>（&ge;1 致盲）" : "&Pi;<sub>fault</sub> (&ge;1 blind)")
+    : (LANG === "zh" ? "&Pi;<sub>fault</sub>（&lt;1 可观）" : "&Pi;<sub>fault</sub> (&lt;1 ok)");
   const piEl = document.getElementById("piHeroVal");
   piEl.textContent = fmtPi(r.PiActive);
   piEl.style.color = phCol;
 
-  document.getElementById("ptValClean").textContent = `${fmtP(r.PminClean)} W`;
-  document.getElementById("ptValDrift").textContent = `${fmtP(r.PminNuis)} W`;
-  document.getElementById("ptValCrit").textContent = `${fmtP(r.Pcrit)} W`;
-  document.getElementById("protoSummary").innerHTML = LANG === "zh"
-    ? `当前协议：${p.tau_s} s 窗 · 目标检出率 99% · 误报率 10<sup>&minus;4</sup> · &sigma;<sub>T</sub> = ${p.sigma_T} &deg;C · 源宽 r<sub>0</sub> = ${p.r0_mm} mm · 初始 40 &deg;C · ${p.driftMode ? "含包级漂移" : "无漂移基准"}（点击修改）`
-    : `Protocol: ${p.tau_s} s window · P<sub>D</sub> 99% · P<sub>FA</sub> 10<sup>&minus;4</sup> · &sigma;<sub>T</sub> = ${p.sigma_T} &deg;C · r<sub>0</sub> = ${p.r0_mm} mm · T<sub>0</sub> = 40 &deg;C · ${p.driftMode ? "Drift ON" : "Clean baseline"} (edit)`;
-
-  // Keep power query synced on preset switch if user hasn't manually edited or first load
+  // Keep power query synced on preset switch if user hasn't manually edited
   if (!window._userEditedQuery) {
     document.getElementById("numQueryP").value = r.Pcrit >= 10 ? Math.round(r.Pcrit) : +r.Pcrit.toFixed(1);
   }
