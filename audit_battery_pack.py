@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Battery Pack Thermal Observability Audit Tool (1-Second 3-Step Physical Screen)
+Open-source pack-audit tool for battery thermal observability
 ===============================================================================
 Companion open-source engineering script for:
   "Physical limits of thermal sensing in large-format batteries"
@@ -322,7 +322,7 @@ def audit_pack(
 
 
 def main():
-    p = argparse.ArgumentParser(description="1-Second 3-Step Battery Pack Thermal Observability Audit")
+    p = argparse.ArgumentParser(description="Open-source pack-audit tool for battery thermal observability")
     p.add_argument("--preset", choices=sorted(PRESETS.keys()), help="Use a built-in commercial cell preset")
     p.add_argument("--form", choices=["box", "cyl"], default="box", help="Cell geometry: box (prismatic/pouch) or cyl")
     p.add_argument("--Lx_mm", type=float, default=71.0, help="Box thickness [mm]")

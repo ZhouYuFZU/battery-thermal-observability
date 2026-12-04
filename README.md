@@ -1,20 +1,20 @@
-# Battery Thermal Observability Auditor
+# Open-source pack-audit tool
 
 **Live Web App:** https://zhouyufzu.github.io/battery-thermal-observability/
 
-Companion open-source interactive web app and 1-second CLI audit tool for:
+Browser and CLI companion to:
 > **Physical limits of thermal sensing in large-format batteries**
 
-## Interactive Web App (Zero-Install, 100% Client-Side)
+## Browser interface (zero-install, client-side)
 
-Open the auditor directly in any desktop or mobile browser at **[zhouyufzu.github.io/battery-thermal-observability](https://zhouyufzu.github.io/battery-thermal-observability/)**:
+Open the tool directly in any desktop or mobile browser at **[zhouyufzu.github.io/battery-thermal-observability](https://zhouyufzu.github.io/battery-thermal-observability/)**:
 
-- **Unified Finite-Domain 3D Robin FVM Solver (`64³` Cartesian / `64×64` axisymmetric cylindrical)**: Evaluates both $P_{\min}(\tau)$ and chemistry-calibrated $P_{\mathrm{crit}}(T_2)$ inside the identical finite-domain Robin model (`< 0.1%` parity with `audit_battery_pack.py`), recovering the exact 22-cell reference partition (**7 Phase I / 9 Phase II / 6 Phase III**, including **Tesla 4680 Immersion** in Phase III via cooling pinning and **EVE 280 Ah Air** in Phase III via slow diffusion).
+- **Finite-domain 3D Robin FVM**: Computes $P_{\min}(\tau)$ and chemistry-calibrated $P_{\mathrm{crit}}(T_2)$ and displays the 22-cell reference partition (7 Phase I, 9 Phase II, 6 Phase III).
 - **Interactive $(Bi_\perp, Fo_\tau, \Pi_{\mathrm{fault}})$ Design Map & A/B Comparison**: Pin any baseline design (**A**) and adjust geometry, cooling stack (`h_cool + TIM + R_cont`), or chemistry to visualize the live **A → B** trajectory vector across the 22 reference cells.
 - **1-Page 16:9 Engineering Audit Report Card**: One-click export of a `3200 × 1800 px` Retina PNG (or A4 landscape PDF) combining the high-res phase map, 2×2 physical diagnostics scorecard, 3 BMS co-design rules, and an offline-generated QR code linking straight back to the exact cell configuration.
 - **Shareable Deep Links, Bilingual EN / 中文 Toggle & BibTeX Citation**: Every custom parameter change syncs automatically into a shareable URL.
 
-## Command-Line Tool (`audit_battery_pack.py`)
+## CLI (`audit_battery_pack.py`)
 
 ```bash
 pip install -r requirements.txt
@@ -31,6 +31,10 @@ python audit_battery_pack.py --form box --Lx_mm 71 --Ly_mm 174 --Lz_mm 207 \
     --h_cool 1200 --t_tim_mm 1.5 --k_tim 1.5 --R_cont 5e-4 \
     --T2_C 198.4 --tau_s 300 --sigma_T 0.5
 ```
+
+## Solver scope
+
+The browser and CLI versions use a separable 3D Robin finite-volume model of homogeneous anisotropic cells with series-lumped effective cooling h_eff. Detection uses a default 64³ Cartesian or 64 × 64 axisymmetric grid. Hotspot thresholds use finer grids. For the hotspot calculation, the browser caps in-plane box dimensions and cylinder height at 360 mm. Solver time varies with the case and device. The browser reports its solver time for each audit. The manuscript verification separately uses heterogeneous 3D FVM (aluminum can, thermal interface material, and copper busbars) and multi-region MATLAB FEM with Arrhenius kinetics.
 
 ## Governing Physical Laws
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Battery Thermal Observability Auditor — 3D Physical Limits Screen</title>
+<title>Open-source pack-audit tool | Battery thermal observability</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -414,6 +414,11 @@
     outline: 2px solid var(--accent-blue); outline-offset: 2px;
   }
 
+  .solver-scope {
+    max-width: 1400px; margin: 0 auto 24px; padding: 0 20px;
+    font-size: 0.76rem; line-height: 1.55; color: var(--muted);
+  }
+
   /* Responsive Mobile (390px results-first, guaranteed zero horizontal overflow) */
   @media (max-width: 760px) {
     html, body { max-width: 100%; overflow-x: hidden; }
@@ -447,8 +452,8 @@
   <div class="topbar-inner">
     <div class="brand">
       <div class="brand-mark">Bi</div>
-      <h1 data-i18n="title">Battery Thermal Observability Auditor</h1>
-      <span class="solver-badge" id="solverBadge">3D FVM · Instant</span>
+      <h1 data-i18n="title">Open-source pack-audit tool</h1>
+      <span class="solver-badge" id="solverBadge">3D FVM</span>
     </div>
     <div class="top-actions">
       <div class="lang-seg">
@@ -741,7 +746,7 @@
           <div class="law-card">
             <div class="law-title" data-i18n="law4T">4. Unified Finite-Domain Safety Ratio</div>
             <div class="law-eq">&Pi;<sub>fault</sub> &equiv; P<sub>min</sub>(&tau;) / P<sub>crit</sub>(T<sub>2</sub>) &ge; 1 &rArr; Phase III</div>
-            <div class="law-note" data-i18n="law4N">Both P<sub>min</sub> and P<sub>crit</sub> share the identical finite-domain Robin 3D FVM geometry, defect radius r<sub>0</sub>, and ARC trigger T<sub>2</sub>.</div>
+            <div class="law-note" data-i18n="law4N">P<sub>min</sub> and P<sub>crit</sub> use the same homogeneous Robin model and defect radius. P<sub>crit</sub> uses the ARC trigger T<sub>2</sub> and the finer grid and dimension limits described below.</div>
           </div>
         </div>
       </div>
@@ -749,15 +754,17 @@
   </main>
 </div>
 
+<footer class="solver-scope" data-i18n="solverScope"><strong>Solver scope.</strong> The browser and CLI versions use a separable 3D Robin finite-volume model of homogeneous anisotropic cells with series-lumped effective cooling h<sub>eff</sub>. Detection uses a default 64<sup>3</sup> Cartesian or 64 &times; 64 axisymmetric grid. Hotspot thresholds use finer grids. For the hotspot calculation, the browser caps in-plane box dimensions and cylinder height at 360 mm. Solver time varies with the case and device. The browser reports its solver time for each audit. The manuscript verification separately uses heterogeneous 3D FVM (aluminum can, thermal interface material, and copper busbars) and multi-region MATLAB FEM with Arrhenius kinetics.</footer>
+
 <!-- CITE MODAL -->
 <div id="citeModal" class="modal-backdrop" onclick="if(event.target===this) closeCiteModal()">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 data-i18n="citeTitle">Cite This Work &amp; Audit Tool</h3>
+      <h3 data-i18n="citeTitle">Cite This Work &amp; Pack-Audit Tool</h3>
       <button class="modal-close" onclick="closeCiteModal()" aria-label="Close">&times;</button>
     </div>
     <div style="font-size:0.79rem;color:var(--muted);margin-bottom:6px;" data-i18n="citePlainLbl">Plain-text reference:</div>
-    <div class="code-pre" id="citePlain">Yu, Z., et al. Physical limits of thermal sensing in large-format batteries. Interactive 3D FVM Pack Observability Auditor: https://zhouyufzu.github.io/battery-thermal-observability/</div>
+    <div class="code-pre" id="citePlain">Yu, Z., et al. Physical limits of thermal sensing in large-format batteries. Open-source pack-audit tool: https://zhouyufzu.github.io/battery-thermal-observability/</div>
     <div style="font-size:0.79rem;color:var(--muted);margin-bottom:6px;">BibTeX:</div>
     <div class="code-pre" id="citeBib">@article{yu2026physical,
   author  = {Yu, Zhou and others},
@@ -1341,7 +1348,8 @@ const REF_22 = [
 // ============================================================================
 const I18N = {
   en: {
-    title: "Battery Thermal Observability Auditor",
+    title: "Open-source pack-audit tool",
+    solverScope: "<strong>Solver scope.</strong> The browser and CLI versions use a separable 3D Robin finite-volume model of homogeneous anisotropic cells with series-lumped effective cooling h<sub>eff</sub>. Detection uses a default 64<sup>3</sup> Cartesian or 64 &times; 64 axisymmetric grid. Hotspot thresholds use finer grids. For the hotspot calculation, the browser caps in-plane box dimensions and cylinder height at 360 mm. Solver time varies with the case and device. The browser reports its solver time for each audit. The manuscript verification separately uses heterogeneous 3D FVM (aluminum can, thermal interface material, and copper busbars) and multi-region MATLAB FEM with Arrhenius kinetics.",
     btnCite: "Cite", btnExportCard: "Export Audit Card",
     paramsTitle: "Cell & Cooling Setup", lblPreset: "Commercial & Next-Gen Preset",
     formBox: "Prismatic / Pouch", formCyl: "Cylindrical",
@@ -1374,8 +1382,8 @@ const I18N = {
     law3T: "3. Cooling-Invariant Bulk EIS Closure (Theorem 4)",
     law3N: "Exact cancellation of h, k<sub>&perp;</sub>, and q in the step-heating quasi-steady window (Fo &ge; 0.8, &lt;0.8% transient error).",
     law4T: "4. Unified Finite-Domain Safety Ratio",
-    law4N: "Both P<sub>min</sub> and P<sub>crit</sub> share the identical finite-domain Robin 3D FVM geometry, defect radius r<sub>0</sub>, and ARC trigger T<sub>2</sub>.",
-    citeTitle: "Cite This Work &amp; Audit Tool", citePlainLbl: "Plain-text reference:", copyPlain: "Copy Plain Text", copyBib: "Copy BibTeX",
+    law4N: "P<sub>min</sub> and P<sub>crit</sub> use the same homogeneous Robin model and defect radius. P<sub>crit</sub> uses the ARC trigger T<sub>2</sub> and the finer grid and dimension limits described below.",
+    citeTitle: "Cite This Work &amp; Pack-Audit Tool", citePlainLbl: "Plain-text reference:", copyPlain: "Copy Plain Text", copyBib: "Copy BibTeX",
     cardModalTitle: "1-Page 16:9 Engineering Audit Report Card",
     cardModalHint: "3200 &times; 1800 px Retina PNG (slides &amp; design reviews) or crisp A4 Landscape PDF via browser print.",
     btnPrintPdf: "Print / Save PDF", btnDownloadPng: "Download 16:9 PNG (3200&times;1800)",
@@ -1383,7 +1391,8 @@ const I18N = {
     btnJumpParams: "Edit Params &darr;", queryLbl: "Test fault power P<sub>f</sub> (W):", btnSetPcrit: "Set = P<sub>crit</sub>"
   },
   zh: {
-    title: "大电池热感知物理极限审计工具",
+    title: "开源电池包审计工具",
+    solverScope: "<strong>求解器范围。</strong> 网页与命令行均采用均质各向异性电芯的可分离三维 Robin 有限体积模型，以串联热阻折算等效冷却系数 h<sub>eff</sub>。检测计算默认使用 64<sup>3</sup> 笛卡尔网格或 64 &times; 64 轴对称网格。热点阈值采用更细网格。网页端在热点计算时将方形电芯的两个面内尺寸及圆柱电芯高度限制为至多 360 mm。网页显示每次求解的耗时，实际耗时随工况和设备而变。论文另用包含铝壳、导热垫和铜汇流排的异质三维有限体积模型，以及含 Arrhenius 动力学的多区域 MATLAB 有限元模型进行验证。",
     btnCite: "引用", btnExportCard: "导出审计报告卡",
     paramsTitle: "电芯与散热配置", lblPreset: "商用与下一代电芯预设",
     formBox: "方形 / 软包", formCyl: "圆柱电芯",
@@ -1416,8 +1425,8 @@ const I18N = {
     law3T: "3. 冷却无关体积 EIS 闭合律（定理 4）",
     law3N: "在阶跃加热准稳态窗口（Fo &ge; 0.8，瞬态误差 &lt;0.8%）内精确抵消 h、k<sub>&perp;</sub> 与产热率 q。",
     law4T: "4. 统一有限域安全可观比",
-    law4N: "P<sub>min</sub> 与 P<sub>crit</sub> 在完全相同的有限域 Robin 三维有限体积几何、半径 r<sub>0</sub> 与 ARC 触发温度 T<sub>2</sub> 下闭合。",
-    citeTitle: "引用本论文与交互审计工具", citePlainLbl: "纯文本引用：", copyPlain: "复制文本引用", copyBib: "复制 BibTeX",
+    law4N: "P<sub>min</sub> 与 P<sub>crit</sub> 使用相同的均质 Robin 模型和缺陷半径。P<sub>crit</sub> 使用 ARC 触发温度 T<sub>2</sub>，并采用页脚所述的细网格与尺寸上限。",
+    citeTitle: "引用本论文与审计工具", citePlainLbl: "纯文本引用：", copyPlain: "复制文本引用", copyBib: "复制 BibTeX",
     cardModalTitle: "单页 16:9 工程审计报告卡",
     cardModalHint: "支持一键导出 3200 &times; 1800 视网膜级 PNG（直接贴入汇报 PPT），或打印为 A4 横版矢量 PDF。",
     btnPrintPdf: "打印 / 导出 PDF", btnDownloadPng: "下载 16:9 高清 PNG (3200&times;1800)",
